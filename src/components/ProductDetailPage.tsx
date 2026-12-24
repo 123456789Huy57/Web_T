@@ -1,5 +1,6 @@
+import { QRCodeSVG } from 'qrcode.react';
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, History, MapPin, Minus, Plus, ShieldCheck, ShoppingBag, Truck } from 'lucide-react';
+import { ArrowLeft, MapPin, Minus, Plus, ShieldCheck, ShoppingBag, Truck } from 'lucide-react';
 import { PRODUCTS } from '../data';
 import { Product } from '../types';
 import { Language } from '../lib/translation';
@@ -16,12 +17,15 @@ interface ProductDetailPageProps {
   language?: Language;
 }
 
+// Dạng #/traceability chạy được trên mọi host tĩnh, không cần cấu hình rewrite.
+const batchUrl = `${window.location.origin}/#/traceability/BATCH-MANGO-20260615-001`;
+
 const mangoStages = [
-  { no: 1, name: 'Đăng ký lô', level: 'Level 2 — Bằng chứng cấp nhà cung cấp/vùng trồng', status: 'Có bằng chứng đính kèm' },
-  { no: 2, name: 'Thu hoạch', level: 'Level 4 — Bằng chứng cấp lô/sự kiện', status: 'Bằng chứng theo lô' },
-  { no: 3, name: 'Kiểm nghiệm nội bộ', level: 'Level 4 — Bằng chứng cấp lô/sự kiện', status: 'Có bằng chứng đính kèm' },
-  { no: 4, name: 'Vận chuyển', level: 'Level 4 — Bằng chứng cấp lô/sự kiện', status: 'Bằng chứng một phần' },
-  { no: 5, name: 'Giao nhận', level: 'Level 4 — Bằng chứng cấp lô/sự kiện', status: 'Có bằng chứng đính kèm' },
+  { no: 1, name: 'Đăng ký lô', level: 'Theo nhà cung cấp', status: 'Có bằng chứng đính kèm' },
+  { no: 2, name: 'Thu hoạch', level: 'Theo lô', status: 'Bằng chứng theo lô' },
+  { no: 3, name: 'Kiểm nghiệm nội bộ', level: 'Theo lô', status: 'Có bằng chứng đính kèm' },
+  { no: 4, name: 'Vận chuyển', level: 'Theo lô', status: 'Bằng chứng một phần' },
+  { no: 5, name: 'Giao nhận', level: 'Theo lô', status: 'Có bằng chứng đính kèm' },
 ];
 
 export default function ProductDetailPage({
@@ -147,12 +151,12 @@ export default function ProductDetailPage({
                     </div>
                   </div>
                 ))}
+                <div className="flex flex-col gap-3 border border-slate-100 p-3">
+                  <QRCodeSVG value={batchUrl} size={132} marginSize={2} className="self-center" title={isVi ? 'Mã QR mở hồ sơ lô hàng' : 'QR code for the batch profile'} />
+                  <p className="text-xs text-slate-600 leading-relaxed">{isVi ? 'Quét mã để mở hồ sơ của lô BATCH-MANGO-20260615-001 trên điện thoại.' : 'Scan to open the profile of batch BATCH-MANGO-20260615-001 on a phone.'}</p>
+                </div>
                 <button onClick={() => onViewEvidence(product)} className="w-full bg-[#064E3B] text-white font-black uppercase py-3 text-xs">
-                  {isVi ? 'Quét QR / xem chi tiết bằng chứng' : 'View evidence profile'}
-                </button>
-                <button className="w-full border border-slate-200 text-slate-700 font-black uppercase py-3 text-xs flex items-center justify-center gap-2" type="button">
-                  <History className="h-4 w-4" />
-                  {isVi ? 'Xem lịch sử hồ sơ' : 'View record history'}
+                  {isVi ? 'Xem hồ sơ bằng chứng' : 'View evidence profile'}
                 </button>
               </div>
             ) : (

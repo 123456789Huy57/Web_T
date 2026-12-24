@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { lazy, Suspense, useState, useEffect } from 'react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import CategoryGrid from './components/CategoryGrid';
@@ -18,7 +18,6 @@ import CheckoutPage from './components/CheckoutPage';
 import OrderHistoryPage from './components/OrderHistoryPage';
 import SupplierConsole from './components/SupplierConsole';
 import ProposedArchitecture from './components/ProposedArchitecture';
-import ProjectEvaluation from './components/ProjectEvaluation';
 import GovernanceConsole from './components/GovernanceConsole';
 
 import { Product, CartItem, AuditLog } from './types';
@@ -26,6 +25,9 @@ import { PRODUCTS, INITIAL_AUDIT_LOGS } from './data';
 import { ShieldCheck, Filter, X } from 'lucide-react';
 import { TRANSLATIONS, Language } from './lib/translation';
 import { productDescription, productName } from './lib/productCopy';
+
+// Trang này kéo theo Recharts nên chỉ tải khi người dùng mở.
+const ProjectEvaluation = lazy(() => import('./components/ProjectEvaluation'));
 
 type ViewState = 
   | { type: 'homepage' }
@@ -114,6 +116,10 @@ export default function App() {
       document.title = 'GreenChain Market';
     }
   }, [currentView]);
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
 
   // Order history portfolio state
   const [orders, setOrders] = useState<OrderHistoryItem[]>([
@@ -521,9 +527,9 @@ export default function App() {
         )}
 
         {currentView.type === 'project-evaluation' && (
-          <ProjectEvaluation
-            onBack={() => setCurrentView({ type: 'homepage' })}
-          />
+          <Suspense fallback={<div className="min-h-screen" />}>
+            <ProjectEvaluation onBack={() => setCurrentView({ type: 'homepage' })} />
+          </Suspense>
         )}
 
         {currentView.type === 'governance' && (

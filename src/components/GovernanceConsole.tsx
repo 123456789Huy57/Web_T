@@ -87,6 +87,8 @@ export default function GovernanceConsole({
   const [newLogActor, setNewLogActor] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
 
+  const withStrongEvidence = products.filter((p) => p.claims.some((c) => c.evidence.level <= 2)).length;
+  const strongEvidenceShare = products.length ? Math.round((withStrongEvidence / products.length) * 100) : 0;
   const activeProduct = products.find((p) => p.id === selectedProductId);
   const filteredLogs = logFilter === 'all' ? auditLogs : auditLogs.filter((log) => log.type === logFilter);
 
@@ -117,7 +119,7 @@ export default function GovernanceConsole({
       <section className="bg-[#064E3B] text-white p-6 sm:p-8 rounded-lg shadow-lg">
         <div className="space-y-2 max-w-3xl">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#16A34A]/20 border border-emerald-500/20 text-emerald-200 text-xs font-bold">
-            <Activity className="h-3 w-3 animate-pulse" />
+            <Activity className="h-3 w-3" />
             <span>Hồ sơ trách nhiệm nền tảng</span>
           </div>
           <h2 className="text-3xl font-black tracking-tight sm:text-4xl">Bảng quản trị toàn vẹn và khiếu nại</h2>
@@ -127,11 +129,11 @@ export default function GovernanceConsole({
         </div>
       </section>
 
-      <section className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+      <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-white p-5 rounded-lg border border-gray-100 shadow-sm">
-          <span className="text-gray-400 text-xs block font-bold uppercase">Bản ghi mô phỏng</span>
-          <span className="text-3xl font-black text-gray-900 mt-1 block">#{184900 + auditLogs.length}</span>
-          <span className="text-[10px] text-emerald-600 font-bold block mt-1">Đã đồng bộ và chốt hồ sơ</span>
+          <span className="text-gray-400 text-xs block font-bold uppercase">Bản ghi nhật ký</span>
+          <span className="text-3xl font-black text-gray-900 mt-1 block">{auditLogs.length}</span>
+          <span className="text-[10px] text-emerald-600 font-bold block mt-1">Dữ liệu mô phỏng trong phiên này</span>
         </div>
         <div className="bg-white p-5 rounded-lg border border-gray-100 shadow-sm">
           <span className="text-gray-400 text-xs block font-bold uppercase">Đang rà soát</span>
@@ -142,13 +144,8 @@ export default function GovernanceConsole({
         </div>
         <div className="bg-white p-5 rounded-lg border border-gray-100 shadow-sm">
           <span className="text-gray-400 text-xs block font-bold uppercase">Tỷ lệ có bằng chứng</span>
-          <span className="text-3xl font-black text-emerald-800 mt-1 block">88.5%</span>
-          <span className="text-[10px] text-emerald-600 font-bold block mt-1">Tỷ lệ hồ sơ có Level 1 & 2</span>
-        </div>
-        <div className="bg-white p-5 rounded-lg border border-gray-100 shadow-sm">
-          <span className="text-gray-400 text-xs block font-bold uppercase">Quy trình quản trị</span>
-          <span className="text-3xl font-black text-amber-600 mt-1 block">v3.4-G</span>
-          <span className="text-[10px] text-gray-500 block mt-1">Cơ chế xử lý chỉnh sửa và khiếu nại</span>
+          <span className="text-3xl font-black text-emerald-800 mt-1 block">{strongEvidenceShare}%</span>
+          <span className="text-[10px] text-emerald-600 font-bold block mt-1">{withStrongEvidence}/{products.length} sản phẩm có bằng chứng cấp 1 hoặc 2</span>
         </div>
       </section>
 

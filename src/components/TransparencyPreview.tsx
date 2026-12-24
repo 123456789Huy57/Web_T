@@ -85,7 +85,7 @@ export default function TransparencyPreview({ onViewDetail, language = 'vi' }: T
                     {isVi ? 'Cấp bằng chứng cao nhất' : 'Highest evidence level'}
                   </span>
                   <span className="text-white font-extrabold block mt-1">
-                    {isVi ? 'Level 4 - Bằng chứng theo lô/sự kiện' : 'Level 4 - Batch/Event-level evidence'}
+                    {isVi ? 'Bằng chứng theo lô' : 'Batch-level evidence'}
                   </span>
                 </div>
 

@@ -670,7 +670,7 @@ export const INITIAL_AUDIT_LOGS: AuditLog[] = [
     id: 'log3',
     productId: 'p1',
     productName: 'Đồng Tháp Cat Chu Mangoes',
-    date: '2026-06-14',
+    date: '2026-06-16',
     type: 'Evidence Updated',
     description: 'Uploaded Eurofins chemical screen EVN-49012 certifying ethephon & ripening agent-free status for harvested batch #MANGO-20260615-001.',
     actor: 'Trần Văn Sang (Green Farm)',

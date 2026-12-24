@@ -78,7 +78,7 @@ export default function ProjectEvaluation({ onBack }: ProjectEvaluationProps) {
       <nav className="flex flex-wrap border-b border-gray-200 text-xs font-black uppercase">
         {[
           ['compare', '1. So sánh thiết kế'],
-          ['survey', '2. Kết quả khảo sát'],
+          ['survey', '2. Khảo sát giả định'],
           ['simulator', '3. Mô phỏng đánh giá'],
         ].map(([key, label]) => (
           <button
@@ -140,7 +140,7 @@ export default function ProjectEvaluation({ onBack }: ProjectEvaluationProps) {
                 </div>
                 {selectedDesign === 'C' ? (
                   <div className="space-y-2">
-                    {['Thu hoạch: Cấp 4 — Bằng chứng cấp lô/sự kiện', 'Kiểm nghiệm: Cấp 4 — Bằng chứng cấp lô/sự kiện'].map((row) => (
+                    {['Thu hoạch: bằng chứng theo lô', 'Kiểm nghiệm: bằng chứng theo lô'].map((row) => (
                       <div key={row} className="flex items-start gap-1.5 bg-gray-50 p-2 rounded-md">
                         <CheckCircle className="h-3 w-3 text-[#16A34A] shrink-0 mt-0.5" />
                         <p className="text-[10px] font-bold text-gray-700">{row}</p>
@@ -189,8 +189,8 @@ export default function ProjectEvaluation({ onBack }: ProjectEvaluationProps) {
       {activeTab === 'survey' && (
         <section className="space-y-8">
           <div>
-            <h3 className="text-lg font-black text-gray-900 uppercase">Kết quả khảo sát người mua</h3>
-            <p className="text-xs text-gray-500 max-w-2xl">Dữ liệu mô phỏng so sánh thiết kế A, B và C trên thang điểm 0-100.</p>
+            <h3 className="text-lg font-black text-gray-900 uppercase">Khảo sát giả định</h3>
+            <p className="text-xs text-gray-500 max-w-2xl">Chưa có khảo sát thật. Các cột dưới đây là số giả định, dùng để trình bày cách so sánh ba thiết kế trên thang 0-100.</p>
           </div>
           <div className="bg-white border border-gray-100 rounded-lg p-6 shadow-sm space-y-6">
             <div className="h-80 w-full text-xs">
@@ -208,9 +208,9 @@ export default function ProjectEvaluation({ onBack }: ProjectEvaluationProps) {
               </ResponsiveContainer>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-6 border-t border-gray-100 text-xs">
-              <div><h5 className="font-extrabold text-[#064E3B] uppercase">Giảm cảm nhận rủi ro</h5><p className="text-gray-500 leading-relaxed mt-2">Thiết kế C làm rõ bằng chứng nên người mua ít phải đoán hơn.</p></div>
-              <div><h5 className="font-extrabold text-[#064E3B] uppercase">Hiệu ứng trung thực</h5><p className="text-gray-500 leading-relaxed mt-2">Nêu rõ giới hạn bằng chứng giúp tăng cảm giác đáng tin hơn lời cam kết tuyệt đối.</p></div>
-              <div><h5 className="font-extrabold text-[#064E3B] uppercase">Kiểm soát quá tải</h5><p className="text-gray-500 leading-relaxed mt-2">Tóm tắt 5 stage ở ngoài, chi tiết để trong QR giúp người mua không bị rối.</p></div>
+              <div><h5 className="font-extrabold text-[#064E3B] uppercase">Giả thuyết 1: cảm nhận rủi ro</h5><p className="text-gray-500 leading-relaxed mt-2">Khi bằng chứng được nêu rõ, người mua ít phải đoán hơn.</p></div>
+              <div><h5 className="font-extrabold text-[#064E3B] uppercase">Giả thuyết 2: độ tin cậy</h5><p className="text-gray-500 leading-relaxed mt-2">Nêu rõ giới hạn của bằng chứng đáng tin hơn một lời cam kết tuyệt đối.</p></div>
+              <div><h5 className="font-extrabold text-[#064E3B] uppercase">Giả thuyết 3: lượng thông tin</h5><p className="text-gray-500 leading-relaxed mt-2">Để tóm tắt 5 bước ở ngoài và chi tiết trong hồ sơ thì người mua không bị rối.</p></div>
             </div>
           </div>
         </section>
@@ -275,8 +275,8 @@ export default function ProjectEvaluation({ onBack }: ProjectEvaluationProps) {
                 )}
               </div>
               <div className="border-t border-gray-100 pt-4 text-[10px] text-gray-400 space-y-1">
-                <p>Mô hình: GCM-Predict v1.2</p>
-                <p>Trạng thái: sẵn sàng demo</p>
+                <p>Công thức minh họa: tin tưởng x 18 + minh bạch x 4</p>
+                <p>Không phải mô hình dự đoán đã kiểm chứng.</p>
               </div>
             </div>
           </div>

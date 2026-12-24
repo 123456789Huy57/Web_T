@@ -38,7 +38,7 @@ export default function EvidenceDetailModal({ product, onBack, language = 'vi' }
       stage: isVi ? 'Đăng ký lô' : 'Registration',
       claim: 'Green Farm khai báo lô xoài thuộc hồ sơ nhà cung cấp Green Farm tại Đồng Tháp Farm Area A.',
       evidence: ['Ảnh hồ sơ khu vườn', 'Thông tin đăng ký nhà cung cấp', 'Mã vùng trồng nội bộ'],
-      level: 'Cấp 2 (Level 2) — Bằng chứng cấp nhà cung cấp/vùng trồng',
+      level: 'Theo nhà cung cấp và vùng trồng',
       assurance: 'A1 — Tải lên thủ công',
       fit: 'Khớp một phần',
       limitation: 'Bằng chứng này hỗ trợ bối cảnh nhà cung cấp và khu vườn, nhưng không tự chứng minh từng quả xoài của lô này đến từ đúng khu vực đó.',
@@ -54,7 +54,7 @@ export default function EvidenceDetailModal({ product, onBack, language = 'vi' }
       stage: isVi ? 'Thu hoạch' : 'Harvest',
       claim: 'Lô BATCH-MANGO-20260615-001 được nhà cung cấp khai báo là thu hoạch ngày 15/06/2026 tại Đồng Tháp Farm Area A.',
       evidence: ['Ảnh thu hoạch có mã lô', 'Nhật ký thu hoạch', 'Phiếu cân 100kg'],
-      level: 'Cấp 4 (Level 4) — Bằng chứng cấp lô/sự kiện',
+      level: 'Theo lô và sự kiện',
       assurance: 'A3 — Siêu dữ liệu đã kiểm tra',
       fit: 'Khớp mạnh',
       limitation: 'Bằng chứng này hỗ trợ tuyên bố về thời gian và địa điểm thu hoạch, nhưng không chứng minh sản phẩm hữu cơ hoặc kết quả kiểm định thuốc bảo vệ thực vật.',
@@ -70,7 +70,7 @@ export default function EvidenceDetailModal({ product, onBack, language = 'vi' }
       stage: isVi ? 'Kiểm nghiệm nội bộ' : 'Inspection',
       claim: 'Green Farm khai báo lô hàng đã được kiểm tra nội bộ trước khi vận chuyển.',
       evidence: ['Biên bản tự kiểm tra nội bộ', 'Ảnh kiểm tra chất lượng xoài'],
-      level: 'Cấp 4 (Level 4) — Bằng chứng cấp lô/sự kiện',
+      level: 'Theo lô và sự kiện',
       assurance: 'A1 — Tải lên thủ công',
       fit: 'Khớp một phần',
       limitation: 'Bằng chứng này cho thấy có ghi nhận kiểm tra nội bộ, nhưng không phải là kết quả kiểm nghiệm từ phòng lab độc lập.',
@@ -86,7 +86,7 @@ export default function EvidenceDetailModal({ product, onBack, language = 'vi' }
       stage: isVi ? 'Vận chuyển' : 'Transportation',
       claim: 'Nhà cung cấp khai báo lô hàng được vận chuyển lạnh từ khu vực thu hoạch về kho GreenChain.',
       evidence: ['Ảnh xe giao hàng lạnh', 'Tuyến giao nhận được khai báo', 'Chưa có log cảm biến nhiệt liên tục'],
-      level: 'Cấp 4 (Level 4) — Bằng chứng cấp lô/sự kiện',
+      level: 'Theo lô và sự kiện',
       assurance: 'A1 — Tải lên thủ công',
       fit: 'Khớp một phần',
       limitation: 'Bằng chứng này hỗ trợ bối cảnh vận chuyển, nhưng chưa chứng minh nhiệt độ được duy trì liên tục trong toàn bộ chuyến đi.',
@@ -102,7 +102,7 @@ export default function EvidenceDetailModal({ product, onBack, language = 'vi' }
       stage: isVi ? 'Giao nhận' : 'Delivery',
       claim: 'Lô hàng được kho GreenChain tiếp nhận ngày 16/06/2026.',
       evidence: ['Phiếu nhận kho chi tiết', 'Ảnh đối soát nhận hàng'],
-      level: 'Cấp 4 (Level 4) — Bằng chứng cấp lô/sự kiện',
+      level: 'Theo lô và sự kiện',
       assurance: 'A2 — Có siêu dữ liệu',
       fit: 'Khớp mạnh',
       limitation: 'Bằng chứng này hỗ trợ việc nhập kho, nhưng không chứng minh tình trạng sản phẩm sau quá trình lưu kho.',
@@ -125,7 +125,7 @@ export default function EvidenceDetailModal({ product, onBack, language = 'vi' }
   ];
 
   const detailLabels = [
-    [isVi ? 'Cấp bằng chứng' : 'Evidence Level', 'level'],
+    [isVi ? 'Phạm vi bằng chứng' : 'Evidence Scope', 'level'],
     [isVi ? 'Mức bảo đảm bằng chứng' : 'Evidence Assurance', 'assurance'],
     [isVi ? 'Độ khớp tuyên bố - bằng chứng' : 'Claim-Evidence Fit', 'fit'],
     [isVi ? 'Trạng thái toàn vẹn' : 'Integrity Status', 'integrity'],
@@ -173,7 +173,7 @@ export default function EvidenceDetailModal({ product, onBack, language = 'vi' }
             <section className="space-y-4">
               <div className="flex items-center justify-between gap-3">
                 <h2 className="text-lg font-black text-slate-900">
-                  {isVi ? 'Đăng ký lô → Thu hoạch → Kiểm nghiệm → Vận chuyển → Giao nhận' : 'Registration → Harvest → Inspection → Transportation → Delivery'}
+                  {isVi ? 'Đăng ký lô, Thu hoạch, Kiểm nghiệm, Vận chuyển, Giao nhận' : 'Registration, Harvest, Inspection, Transportation, Delivery'}
                 </h2>
                 <span className="text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-100 px-3 py-1">{isVi ? '5 bước' : '5 stages'}</span>
               </div>
@@ -192,7 +192,7 @@ export default function EvidenceDetailModal({ product, onBack, language = 'vi' }
                         </div>
                       </div>
                       <div className="text-left md:text-right">
-                        <p className="text-[11px] font-extrabold text-slate-400 uppercase">{isVi ? 'Cấp bằng chứng' : 'Evidence Level'}</p>
+                        <p className="text-[11px] font-extrabold text-slate-400 uppercase">{isVi ? 'Phạm vi bằng chứng' : 'Evidence Scope'}</p>
                         <p className="text-sm font-extrabold text-[#064E3B]">{stage.level}</p>
                       </div>
                     </div>

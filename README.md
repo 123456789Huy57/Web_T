@@ -1,104 +1,61 @@
 # GreenChain Market
 
-GreenChain Market là giao diện web mô phỏng một sàn thương mại điện tử nông sản sạch. Dự án tập trung vào mua sắm sản phẩm và hiển thị minh bạch các tuyên bố của nhà cung cấp thông qua bằng chứng, mức bằng chứng, lịch sử chỉnh sửa và bên chịu trách nhiệm.
+Giao diện sàn nông sản sạch. Mỗi lô hàng có một hồ sơ cho biết nhà cung cấp tuyên bố gì, bằng chứng nào đi kèm, bằng chứng đó không chứng minh được điều gì và ai chịu trách nhiệm.
 
-Triết lý chính của dự án:
+Bài làm cho học phần phát triển web kinh doanh, 07/2026. Đây là bản frontend, chạy bằng dữ liệu mô phỏng, chưa có backend.
 
-> GreenChain Market không xác thực sự thật tuyệt đối; hệ thống giúp trách nhiệm giải trình trở nên rõ ràng hơn.
+![Hồ sơ lô xoài, bước vận chuyển](docs/images/ho-so-lo-hang.jpg)
 
-## Tính năng chính
+## Vấn đề
 
-- Trang chủ giới thiệu sản phẩm, danh mục, nhà cung cấp và mô hình minh bạch.
-- Danh sách sản phẩm có bộ lọc, trạng thái bằng chứng và thao tác thêm vào giỏ hàng.
-- Trang chi tiết sản phẩm thí điểm Đồng Tháp Mango.
-- Hồ sơ truy xuất QR cho lô `BATCH-MANGO-20260615-001`.
-- Giỏ hàng, thanh toán và lịch sử đơn hàng.
-- Bảng quản lý nhà cung cấp để theo dõi lô hàng và gửi chỉnh sửa.
-- Biểu mẫu gửi claim và evidence.
-- Bảng quản trị nền tảng để xem trạng thái trách nhiệm, lịch sử kiểm tra và chất lượng bằng chứng.
+Nhãn "sạch" hay "an toàn" trên sàn không cho người mua biết dựa vào đâu. GreenChain không tự nhận là xác thực được sự thật. Sàn chỉ cho thấy ai tuyên bố, dựa vào bằng chứng nào, và hồ sơ đã bị sửa ra sao.
 
-## Sản phẩm thí điểm
+## Các quy tắc chính
 
-- Sản phẩm: Đồng Tháp Mango
-- Batch ID: `BATCH-MANGO-20260615-001`
-- Nhà cung cấp: Green Farm
-- Nguồn gốc: Đồng Tháp Farm Area A
-- Giá: `69,000₫/kg`
+- Mỗi tuyên bố phải có bằng chứng, giới hạn của bằng chứng và bên chịu trách nhiệm.
+- Bằng chứng có 4 cấp: chứng nhận hoặc kiểm nghiệm độc lập (1), mẫu đất nước (2), ảnh có vị trí (3), nhà cung cấp tự khai (4).
+- Khi sửa giá hoặc tồn kho sau khi đăng, nhà cung cấp phải ghi lý do. Giá trị cũ vẫn nằm trong lịch sử.
+- Khi có khiếu nại, sản phẩm chuyển sang trạng thái "Đang rà soát" và nhật ký ghi thêm một dòng.
 
-Hồ sơ truy xuất chi tiết có tại:
+## Màn hình
 
-```text
-/traceability/BATCH-MANGO-20260615-001
-```
+| Vai trò | Làm được gì |
+|---|---|
+| Người mua | Lọc theo cấp bằng chứng và trạng thái hồ sơ, xem hồ sơ lô, quét QR, đặt hàng, báo cáo nghi vấn |
+| Nhà cung cấp | Đăng lô kèm tuyên bố và bằng chứng, sửa có lưu lịch sử |
+| Quản trị | Xem nhật ký, ghi nhận khiếu nại và chỉnh sửa, xem điểm trách nhiệm của nhà cung cấp |
 
-## Công nghệ sử dụng
+![Bảng quản trị và khiếu nại](docs/images/quan-tri-khieu-nai.jpg)
 
-- React
-- TypeScript
-- Vite
-- Tailwind CSS
-- Lucide React
-- Recharts
+Ảnh sản phẩm lấy từ Unsplash. Ảnh chụp ở trên làm trong môi trường không có mạng ngoài nên hiện khung thay thế.
 
-## Cách chạy dự án
+## Chạy thử
 
-Yêu cầu: cài Node.js phiên bản 20 trở lên.
-
-1. Cài dependencies:
+Cần Node.js 20 trở lên.
 
 ```bash
 npm install
-```
-
-2. Chạy môi trường phát triển:
-
-```bash
 npm run dev
 ```
 
-3. Mở trình duyệt tại:
+- Trang chủ: http://localhost:3000
+- Hồ sơ lô thí điểm: http://localhost:3000/#/traceability/BATCH-MANGO-20260615-001
+- Quản trị: http://localhost:3000/#governance
 
-```text
-http://localhost:3000
-```
-
-## Lệnh kiểm tra và build
-
-Kiểm tra TypeScript:
+Kiểm tra kiểu và build:
 
 ```bash
 npm run lint
-```
-
-Build bản production:
-
-```bash
 npm run build
 ```
 
-Xem thử bản build:
+## Giới hạn
 
-```bash
-npm run preview
-```
+- Chỉ lô xoài thí điểm có hồ sơ đầy đủ 5 bước. Nội dung hồ sơ và bảng quản trị mới có tiếng Việt.
+- Dữ liệu nằm trong bộ nhớ trình duyệt, tải lại trang là mất.
+- Mã dấu vân tay hồ sơ là chuỗi mẫu. Dự án chưa kết nối blockchain.
+- Biểu đồ ở mục "Đánh giá dự án" dùng số giả định, chưa phải kết quả khảo sát.
 
-## Cấu trúc thư mục
+## Công nghệ
 
-```text
-greenchain-market/
-├── src/
-│   ├── components/        # Component giao diện chính
-│   ├── lib/               # Hàm hỗ trợ dịch và nội dung sản phẩm
-│   ├── App.tsx            # Điều hướng và trạng thái chính của ứng dụng
-│   ├── data.ts            # Dữ liệu mô phỏng cho sản phẩm, nhà cung cấp, bằng chứng
-│   ├── main.tsx           # Điểm khởi chạy React
-│   └── types.ts           # Kiểu dữ liệu TypeScript
-├── index.html
-├── package.json
-├── tsconfig.json
-└── vite.config.ts
-```
-
-## Ghi chú phạm vi
-
-Đây là frontend demo phục vụ học phần phát triển web kinh doanh. Dữ liệu trong ứng dụng là dữ liệu mô phỏng để minh họa luồng mua sắm, truy xuất bằng chứng và quản trị trách nhiệm. Blockchain trong dự án chỉ được trình bày ở mức `Record Integrity`, dùng để mô tả khả năng phát hiện thay đổi của hồ sơ đã công bố, không dùng để khẳng định sản phẩm là đúng tuyệt đối.
+React 19, TypeScript, Vite, Tailwind CSS v4, Recharts, qrcode.react. Mã nguồn chính nằm ở `src/App.tsx` (trạng thái và điều hướng), `src/data.ts` (dữ liệu mô phỏng) và `src/components/`.

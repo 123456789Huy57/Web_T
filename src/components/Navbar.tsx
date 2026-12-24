@@ -46,18 +46,18 @@ export default function Navbar({
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-white border-b border-gray-200 shadow-sm">
+    <header className="md:sticky top-0 z-50 max-md:relative w-full bg-white border-b border-gray-200 shadow-sm">
       {/* TOP COMMERCIAL STRIP */}
       <div className="bg-[#064E3B] text-white px-4 py-2 sm:px-6 lg:px-8 flex items-center justify-between text-xs font-semibold shrink-0">
-        <div className="flex items-center gap-4">
-          <span className="text-emerald-300 font-bold uppercase tracking-wider text-[10px] bg-emerald-900/60 px-2 py-0.5 rounded">
+        <div className="hidden lg:flex items-center gap-4">
+          <span className="whitespace-nowrap text-emerald-300 font-bold uppercase tracking-wider text-[10px] bg-emerald-900/60 px-2 py-0.5 rounded">
             {t.trustProtocol}
           </span>
-          <span className="hidden md:inline text-emerald-100 font-medium text-[11px]">
+          <span className="hidden 2xl:inline text-emerald-100 font-medium text-[11px]">
             {t.trustDesc}
           </span>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-1 items-center gap-3 overflow-x-auto whitespace-nowrap lg:justify-end">
           <button
             onClick={() => onNavigate({ type: 'supplier-console' })}
             className="hover:text-amber-400 text-emerald-200 transition-colors cursor-pointer text-[11px] font-bold uppercase tracking-wider flex items-center gap-1"
@@ -112,8 +112,6 @@ export default function Navbar({
             </button>
           </div>
           
-          <span className="hidden sm:inline text-emerald-800">|</span>
-          <span className="hidden sm:inline text-emerald-300 text-[10px] uppercase font-bold">{t.liveStatus}</span>
         </div>
       </div>
 
@@ -210,11 +208,11 @@ export default function Navbar({
                 id="account-menu-trigger"
               >
                 <div className="h-6 w-6 rounded-full bg-emerald-100 flex items-center justify-center text-[#064E3B] font-black shrink-0">
-                  QH
+                  KH
                 </div>
                 <div className="text-left hidden lg:block leading-tight">
                   <div className="text-[8px] text-gray-400 uppercase tracking-widest font-black">{t.premiumAccount}</div>
-                  <div className="truncate max-w-[100px]">quanghuynguyenn57@gmail.com</div>
+                  <div className="truncate max-w-[100px]">khach@example.com</div>
                 </div>
                 <ChevronDown className="h-3.5 w-3.5 text-gray-400" />
               </button>
@@ -223,7 +221,7 @@ export default function Navbar({
                 <div className="absolute right-0 mt-1.5 w-64 rounded-xl border border-gray-200 bg-white shadow-xl z-50 overflow-hidden animate-scale-in">
                   <div className="p-4 bg-gradient-to-br from-[#064E3B] to-[#16A34A] text-white">
                     <p className="text-[9px] text-emerald-200 font-black uppercase tracking-widest">{t.activeMember}</p>
-                    <p className="font-extrabold text-xs truncate">quanghuynguyenn57@gmail.com</p>
+                    <p className="font-extrabold text-xs truncate">khach@example.com</p>
                     <p className="text-[10px] text-yellow-300 font-bold mt-1">{t.goldBuyer}</p>
                   </div>
                   <div className="p-2 space-y-1">
@@ -264,7 +262,7 @@ export default function Navbar({
 
         {/* 4. CATEGORIES QUICK-NAVLINKS BAR */}
         <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-xs font-black tracking-tight uppercase shrink-0">
-          <div className="flex flex-wrap gap-2 text-[#064E3B]">
+          <div className="flex gap-2 overflow-x-auto whitespace-nowrap md:flex-wrap text-[#064E3B]">
             {[
               { key: 'deals', category: 'all', searchKey: 'deals', label: t.hotDeals, deal: true },
               { key: 'fresh-fruits', category: 'fresh-fruits', searchKey: '', label: t.freshFruits },
@@ -295,7 +293,7 @@ export default function Navbar({
           
           <div className="hidden lg:flex gap-4 items-center text-[10px] text-gray-500 font-bold">
             <span className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-green-500" />
               {t.livePricing}
             </span>
             <span className="flex items-center gap-1">
