@@ -29,6 +29,9 @@ import { productDescription, productName } from './lib/productCopy';
 // Trang này kéo theo Recharts nên chỉ tải khi người dùng mở.
 const ProjectEvaluation = lazy(() => import('./components/ProjectEvaluation'));
 
+// Dùng hash để app chạy được trong thư mục con và trên host tĩnh.
+const BATCH_PATH = '/traceability/BATCH-MANGO-20260615-001';
+
 type ViewState = 
   | { type: 'homepage' }
   | { type: 'category'; categoryKey: string }
@@ -73,8 +76,8 @@ export default function App() {
       const path = window.location.pathname;
       const hash = window.location.hash;
       if (
-        path === '/traceability/BATCH-MANGO-20260615-001' || 
-        hash === '#/traceability/BATCH-MANGO-20260615-001' || 
+        path === BATCH_PATH ||
+        hash === `#${BATCH_PATH}` ||
         hash === '#traceability/BATCH-MANGO-20260615-001'
       ) {
         const mango = products.find(p => p.id === 'p1');
@@ -100,8 +103,8 @@ export default function App() {
   // Push state when view state changes
   useEffect(() => {
     if (currentView.type === 'evidence-detail' && currentView.product?.id === 'p1') {
-      if (window.location.pathname !== '/traceability/BATCH-MANGO-20260615-001') {
-        window.history.pushState(null, '', '/traceability/BATCH-MANGO-20260615-001');
+      if (window.location.pathname !== BATCH_PATH && window.location.hash !== `#${BATCH_PATH}`) {
+        window.history.pushState(null, '', `#${BATCH_PATH}`);
       }
       document.title = 'Xoài Cát Chu Đồng Tháp - Hồ sơ bằng chứng';
     } else if (currentView.type === 'governance') {
@@ -110,8 +113,8 @@ export default function App() {
       }
       document.title = 'GreenChain - Quản trị nền tảng';
     } else {
-      if (window.location.pathname === '/traceability/BATCH-MANGO-20260615-001' || window.location.hash === '#governance') {
-        window.history.pushState(null, '', '/');
+      if (window.location.pathname === BATCH_PATH || window.location.hash) {
+        window.history.pushState(null, '', import.meta.env.BASE_URL);
       }
       document.title = 'GreenChain Market';
     }

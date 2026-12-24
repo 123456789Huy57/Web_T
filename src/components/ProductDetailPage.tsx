@@ -17,8 +17,7 @@ interface ProductDetailPageProps {
   language?: Language;
 }
 
-// Dạng #/traceability chạy được trên mọi host tĩnh, không cần cấu hình rewrite.
-const batchUrl = `${window.location.origin}/#/traceability/BATCH-MANGO-20260615-001`;
+const batchUrl = `${window.location.origin}${import.meta.env.BASE_URL}#/traceability/BATCH-MANGO-20260615-001`;
 
 const mangoStages = [
   { no: 1, name: 'Đăng ký lô', level: 'Theo nhà cung cấp', status: 'Có bằng chứng đính kèm' },

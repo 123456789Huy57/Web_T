@@ -138,10 +138,7 @@ export default function EvidenceDetailModal({ product, onBack, language = 'vi' }
       <div className="mx-auto max-w-5xl px-4 sm:px-6">
         <div className="mb-6 flex items-center justify-between gap-3">
           <button
-            onClick={() => {
-              if (window.location.pathname.includes('/traceability')) window.history.pushState(null, '', '/');
-              onBack();
-            }}
+            onClick={onBack}
             className="flex items-center gap-2 text-xs font-extrabold text-slate-600 hover:text-[#064E3B] uppercase"
           >
             <ArrowLeft className="h-4 w-4" />
