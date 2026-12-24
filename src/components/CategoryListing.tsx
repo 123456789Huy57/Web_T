@@ -130,21 +130,21 @@ export default function CategoryListing({
   ];
 
   return (
-    <div className="bg-gray-50/50 min-h-screen py-6">
+    <div className="animate-rise bg-gray-50/50 min-h-screen py-6">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <nav className="flex items-center gap-2 text-[10px] text-gray-400 uppercase tracking-wider mb-4">
+        <nav className="flex items-center gap-2 text-xs text-gray-600 mb-4">
           <button onClick={() => (onBack ? onBack() : onSelectCategory?.('all'))} className="hover:text-[#064E3B] font-bold">{isVi ? 'Chợ' : 'Market'}</button>
           <span>/</span>
           <span className="text-[#064E3B] font-extrabold">{displaySubcategory(currentCategory.name, language)}</span>
         </nav>
 
-        <div className="relative rounded-lg overflow-hidden h-48 sm:h-64 mb-8 shadow-sm border border-gray-200">
-          <MarketImage src={currentCategory.image} alt={displaySubcategory(currentCategory.name, language)} fallbackLabel={displaySubcategory(currentCategory.name, language)} className="w-full h-full object-cover" tone="farm" />
+        <div className="relative rounded-lg overflow-hidden h-40 sm:h-64 mb-8 shadow-sm border border-gray-200">
+          <MarketImage src={currentCategory.image} alt={displaySubcategory(currentCategory.name, language)} className="h-full w-full" tone="dark" />
           <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/55 to-transparent flex flex-col justify-center px-6 sm:px-12 text-white">
-            <span className="bg-[#16A34A] text-white text-[9px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full w-fit mb-2">
+            <span className="bg-[#15803D] text-white text-xs font-black px-2.5 py-1 rounded-full w-fit mb-2">
               {isVi ? 'Nguồn hàng từ nông trại' : 'Direct farmer sourced'}
             </span>
-            <h1 className="text-3xl sm:text-4xl font-black uppercase italic tracking-tight">{displaySubcategory(currentCategory.name, language)}</h1>
+            <h1 className="text-3xl sm:text-4xl font-black tracking-tight">{displaySubcategory(currentCategory.name, language)}</h1>
             <p className="text-xs sm:text-sm text-emerald-100 max-w-md mt-2 font-medium">
               {isVi ? 'Sản phẩm từ các nhà cung cấp nông nghiệp tại Việt Nam, kèm trạng thái bằng chứng và hồ sơ lô hàng.' : 'Sourced from agricultural suppliers in Vietnam with evidence status and batch records attached.'}
             </p>
@@ -153,23 +153,23 @@ export default function CategoryListing({
 
         <div className="bg-emerald-50 border border-emerald-100 rounded-lg p-3.5 mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2 text-emerald-900 font-bold">
-            <Clock className="h-4 w-4 text-[#16A34A] shrink-0" />
+            <Clock className="h-4 w-4 text-[#15803D] shrink-0" />
             <span>{isVi ? 'Có khung giao nhanh trong hôm nay tại khu vực của bạn. Một số sản phẩm được thu hoạch trong ngày.' : 'Fast delivery slots are available today in your district.'}</span>
           </div>
-          <span className="bg-emerald-600 text-white font-black text-[9px] uppercase px-2 py-0.5 rounded">
+          <span className="bg-emerald-800 text-white font-black text-xs px-2 py-0.5 rounded">
             {isVi ? 'Sẵn sàng giao nhanh' : 'Fast track ready'}
           </span>
         </div>
 
         {currentCategory.subcategories && currentCategory.subcategories.length > 0 && (
           <div className="mb-6 space-y-2">
-            <span className="text-[10px] font-black uppercase tracking-wider text-gray-400 block">{isVi ? 'Nhóm nhỏ' : 'Subcategories'}</span>
+            <span className="text-xs font-black text-gray-600 block">{isVi ? 'Nhóm nhỏ' : 'Subcategories'}</span>
             <div className="flex flex-wrap gap-2">
-              <button onClick={() => setSelectedSub('All')} className={`px-3 py-1.5 rounded-full text-xs font-black uppercase tracking-wide transition-all border ${selectedSub === 'All' ? 'bg-[#064E3B] text-white border-[#064E3B]' : 'bg-white text-gray-600 hover:bg-gray-50 border-gray-200'}`}>
+              <button onClick={() => setSelectedSub('All')} className={`px-3 py-1.5 rounded-full text-xs font-black transition-all border ${selectedSub === 'All' ? 'bg-[#064E3B] text-white border-[#064E3B]' : 'bg-white text-gray-600 hover:bg-gray-50 border-gray-200'}`}>
                 {isVi ? 'Tất cả' : 'All'} {displaySubcategory(currentCategory.name, language)}
               </button>
               {currentCategory.subcategories.map((sub) => (
-                <button key={sub} onClick={() => setSelectedSub(sub)} className={`px-3 py-1.5 rounded-full text-xs font-black uppercase tracking-wide transition-all border ${selectedSub === sub ? 'bg-[#064E3B] text-white border-[#064E3B]' : 'bg-white text-gray-600 hover:bg-gray-50 border-gray-200'}`}>
+                <button key={sub} onClick={() => setSelectedSub(sub)} className={`px-3 py-1.5 rounded-full text-xs font-black transition-all border ${selectedSub === sub ? 'bg-[#064E3B] text-white border-[#064E3B]' : 'bg-white text-gray-600 hover:bg-gray-50 border-gray-200'}`}>
                   {displaySubcategory(sub, language)}
                 </button>
               ))}
@@ -181,23 +181,23 @@ export default function CategoryListing({
           <aside className="hidden lg:block w-72 space-y-6 shrink-0">
             <div className="bg-white rounded-lg border border-gray-200 p-5 shadow-xs space-y-6">
               <div className="flex items-center justify-between pb-3 border-b border-gray-100">
-                <span className="text-sm font-black text-gray-900 uppercase flex items-center gap-1.5">
+                <span className="text-sm font-black text-gray-900 flex items-center gap-1.5">
                   <Filter className="h-4 w-4 text-[#064E3B]" />
                   {isVi ? 'Bộ lọc' : 'Filters'}
                 </span>
-                <button onClick={handleResetFilters} className="text-[10px] font-bold text-[#E11D48] hover:underline flex items-center gap-1">
+                <button onClick={handleResetFilters} className="text-xs font-bold text-[#BE123C] hover:underline flex items-center gap-1">
                   <RotateCcw className="h-3 w-3" />
                   {isVi ? 'Đặt lại' : 'Reset'}
                 </button>
               </div>
 
               <div className="space-y-2 text-xs">
-                <div className="flex justify-between font-bold text-gray-700 uppercase">
+                <div className="flex justify-between font-bold text-gray-700 ">
                   <span>{isVi ? 'Ngân sách tối đa:' : 'Max budget:'}</span>
                   <span className="text-[#064E3B] font-black">{priceRange.toLocaleString('vi-VN')}đ</span>
                 </div>
-                <input type="range" min={20000} max={250000} step={5000} value={priceRange} onChange={(e) => setPriceRange(Number(e.target.value))} className="w-full accent-[#064E3B] cursor-pointer" />
-                <div className="flex justify-between text-[9px] text-gray-400 font-bold">
+                <input type="range" aria-label={isVi ? 'Ngân sách tối đa' : 'Max budget'} min={20000} max={250000} step={5000} value={priceRange} onChange={(e) => setPriceRange(Number(e.target.value))} className="w-full accent-[#064E3B] cursor-pointer" />
+                <div className="flex justify-between text-xs text-gray-600 font-bold">
                   <span>20.000đ</span>
                   <span>250.000đ</span>
                 </div>
@@ -205,7 +205,7 @@ export default function CategoryListing({
 
               {suppliersList.length > 0 && (
                 <label className="space-y-2 block">
-                  <span className="block text-[10px] font-black text-gray-400 uppercase">{isVi ? 'Nhà cung cấp' : 'Supplier'}</span>
+                  <span className="block text-xs font-black text-gray-600 ">{isVi ? 'Nhà cung cấp' : 'Supplier'}</span>
                   <select value={selectedSupplier} onChange={(e) => setSelectedSupplier(e.target.value)} className="w-full text-xs font-bold text-gray-700 p-2 border border-gray-200 rounded-md bg-gray-50 focus:outline-none">
                     <option value="All">{isVi ? 'Tất cả nhà cung cấp' : 'All suppliers'}</option>
                     {suppliersList.map((sup) => <option key={sup} value={sup}>{sup}</option>)}
@@ -215,7 +215,7 @@ export default function CategoryListing({
 
               {originsList.length > 0 && (
                 <label className="space-y-2 block">
-                  <span className="block text-[10px] font-black text-gray-400 uppercase">{isVi ? 'Tỉnh xuất xứ' : 'Origin province'}</span>
+                  <span className="block text-xs font-black text-gray-600 ">{isVi ? 'Tỉnh xuất xứ' : 'Origin province'}</span>
                   <select value={selectedOrigin} onChange={(e) => setSelectedOrigin(e.target.value)} className="w-full text-xs font-bold text-gray-700 p-2 border border-gray-200 rounded-md bg-gray-50 focus:outline-none">
                     <option value="All">{isVi ? 'Tất cả tỉnh' : 'All provinces'}</option>
                     {originsList.map((origin) => <option key={origin} value={origin}>{origin}</option>)}
@@ -224,8 +224,8 @@ export default function CategoryListing({
               )}
 
               <div className="space-y-2 border-t border-gray-100 pt-4">
-                <label className="block text-[10px] font-black text-gray-400 uppercase mb-2">{isVi ? 'Bằng chứng và trạng thái hồ sơ' : 'Evidence & record status'}</label>
-                <div className="space-y-1.5 text-[11px] text-gray-700">
+                <label className="block text-xs font-black text-gray-600 mb-2">{isVi ? 'Bằng chứng và trạng thái hồ sơ' : 'Evidence & record status'}</label>
+                <div className="space-y-1.5 text-xs text-gray-700">
                   {evidenceOptions.map(([value, label]) => (
                     <button key={value} onClick={() => setEvidenceFilter(value)} className={`w-full text-left px-2.5 py-1.5 rounded-md font-bold flex items-center justify-between ${evidenceFilter === value ? (value === 'UnderReview' || value === 'Missing' ? 'bg-rose-50 text-rose-800' : 'bg-emerald-50 text-[#064E3B]') : 'hover:bg-gray-50'}`}>
                       <span>{label}</span>
@@ -242,7 +242,7 @@ export default function CategoryListing({
                 </label>
                 <label className="flex items-center gap-2 cursor-pointer select-none">
                   <input type="checkbox" checked={promoOnly} onChange={(e) => setPromoOnly(e.target.checked)} className="rounded border-gray-300 text-[#064E3B] focus:ring-[#064E3B]" />
-                  <span className="text-rose-600">{isVi ? 'Đang có khuyến mãi' : 'Active promotion'}</span>
+                  <span className="text-rose-700">{isVi ? 'Đang có khuyến mãi' : 'Active promotion'}</span>
                 </label>
               </div>
             </div>
@@ -250,12 +250,12 @@ export default function CategoryListing({
 
           <main className="flex-1 space-y-6">
             <div className="bg-white border border-gray-200 rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <p className="text-xs text-gray-500 font-bold">
+              <p className="text-xs text-gray-600 font-bold">
                 {isVi ? 'Đang hiển thị' : 'Showing'} <span className="text-[#064E3B] font-black">{filteredProducts.length}</span> {isVi ? 'sản phẩm phù hợp bộ lọc bằng chứng' : 'items matching filters'}
               </p>
               <div className="flex items-center gap-2 text-xs">
-                <span className="font-bold text-gray-400 uppercase text-[10px]">{isVi ? 'Sắp xếp:' : 'Sort:'}</span>
-                <select value={sortOption} onChange={(e) => setSortOption(e.target.value)} className="font-bold text-gray-700 bg-gray-50 border border-gray-200 rounded-md p-1.5 focus:outline-none" id="category-sort-dropdown">
+                <span className="font-bold text-gray-600 text-xs">{isVi ? 'Sắp xếp:' : 'Sort:'}</span>
+                <select aria-label={isVi ? 'Sắp xếp' : 'Sort'} value={sortOption} onChange={(e) => setSortOption(e.target.value)} className="font-bold text-gray-700 bg-gray-50 border border-gray-200 rounded-md p-1.5 focus:outline-none" id="category-sort-dropdown">
                   <option value="featured">{isVi ? 'Gợi ý nổi bật' : 'Featured'}</option>
                   <option value="price-asc">{isVi ? 'Giá: thấp đến cao' : 'Price: low to high'}</option>
                   <option value="price-desc">{isVi ? 'Giá: cao đến thấp' : 'Price: high to low'}</option>
@@ -267,7 +267,7 @@ export default function CategoryListing({
 
             {(selectedSub !== 'All' || selectedSupplier !== 'All' || selectedOrigin !== 'All' || organicOnly || promoOnly || evidenceFilter !== 'All' || searchQuery) && (
               <div className="flex flex-wrap items-center gap-2 bg-gray-100/60 p-2.5 rounded-lg border border-gray-200 text-xs">
-                <span className="text-gray-400 font-black uppercase text-[9px] mr-1">{isVi ? 'Đang lọc:' : 'Active filters:'}</span>
+                <span className="text-gray-600 font-black text-xs mr-1">{isVi ? 'Đang lọc:' : 'Active filters:'}</span>
                 {selectedSub !== 'All' && <Chip label={`${isVi ? 'Nhóm' : 'Group'}: ${displaySubcategory(selectedSub, language)}`} onClear={() => setSelectedSub('All')} />}
                 {selectedSupplier !== 'All' && <Chip label={`Nhà cung cấp: ${selectedSupplier}`} onClear={() => setSelectedSupplier('All')} />}
                 {selectedOrigin !== 'All' && <Chip label={`${isVi ? 'Xuất xứ' : 'Origin'}: ${selectedOrigin}`} onClear={() => setSelectedOrigin('All')} />}
@@ -275,24 +275,24 @@ export default function CategoryListing({
                 {organicOnly && <Chip label={isVi ? 'Có tuyên bố hữu cơ' : 'Organic only'} onClear={() => setOrganicOnly(false)} />}
                 {promoOnly && <Chip label={isVi ? 'Đang khuyến mãi' : 'Promotion'} onClear={() => setPromoOnly(false)} />}
                 {searchQuery && <Chip label={`${isVi ? 'Tìm kiếm' : 'Search'}: "${searchQuery}"`} onClear={() => setSearchQuery('')} />}
-                <button onClick={handleResetFilters} className="text-red-600 font-extrabold text-[10px] uppercase hover:underline ml-auto shrink-0">{isVi ? 'Xóa tất cả' : 'Clear all'}</button>
+                <button onClick={handleResetFilters} className="text-red-700 font-extrabold text-xs hover:underline ml-auto shrink-0">{isVi ? 'Xóa tất cả' : 'Clear all'}</button>
               </div>
             )}
 
             {filteredProducts.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
                 {filteredProducts.map((p) => (
                   <ProductCard key={p.id} product={p} onAddToCart={onAddToCart} onSelectProduct={onSelectProduct} language={language} />
                 ))}
               </div>
             ) : (
               <div className="bg-white rounded-lg border border-gray-200 p-12 text-center max-w-md mx-auto space-y-4">
-                <div className="h-12 w-12 bg-gray-50 rounded-full flex items-center justify-center text-gray-400 mx-auto">
+                <div className="h-12 w-12 bg-gray-50 rounded-full flex items-center justify-center text-gray-600 mx-auto">
                   <AlertCircle className="h-6 w-6" />
                 </div>
-                <h3 className="font-black text-gray-900 uppercase text-sm">{isVi ? 'Không có sản phẩm phù hợp' : 'No items match filters'}</h3>
-                <p className="text-xs text-gray-500 leading-relaxed">{isVi ? 'Thử nới ngân sách, đổi nhà cung cấp hoặc đặt lại bộ lọc bằng chứng.' : 'Try broadening your budget or resetting evidence status.'}</p>
-                <button onClick={handleResetFilters} className="bg-[#064E3B] hover:bg-emerald-950 text-white font-black text-xs uppercase px-5 py-2.5 rounded-md">
+                <h3 className="font-black text-gray-900 text-sm">{isVi ? 'Không có sản phẩm phù hợp' : 'No items match filters'}</h3>
+                <p className="text-xs text-gray-600 leading-relaxed">{isVi ? 'Thử nới ngân sách, đổi nhà cung cấp hoặc đặt lại bộ lọc bằng chứng.' : 'Try broadening your budget or resetting evidence status.'}</p>
+                <button onClick={handleResetFilters} className="bg-[#064E3B] hover:bg-emerald-950 text-white font-black text-xs px-5 py-2.5 rounded-md">
                   {isVi ? 'Đặt lại bộ lọc' : 'Clear filters'}
                 </button>
               </div>
@@ -308,7 +308,7 @@ function Chip({ label, onClear }: { label: string; onClear: () => void }) {
   return (
     <span className="bg-white border border-gray-200 px-2.5 py-1 rounded-md font-bold text-gray-700 flex items-center gap-1">
       <span>{label}</span>
-      <button onClick={onClear} className="hover:text-red-600" aria-label="Xóa bộ lọc">
+      <button onClick={onClear} className="hover:text-red-700" aria-label="Xóa bộ lọc">
         <X className="h-3 w-3" />
       </button>
     </span>

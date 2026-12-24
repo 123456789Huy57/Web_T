@@ -6,6 +6,7 @@ import { Product } from '../types';
 import { Language } from '../lib/translation';
 import { productDescription, productName, productNutritionNotes, productStorageAdvice, productUnit } from '../lib/productCopy';
 import MarketImage from './MarketImage';
+import StatusBadge from './StatusBadge';
 
 interface ProductDetailPageProps {
   product: Product;
@@ -50,31 +51,30 @@ export default function ProductDetailPage({
   useEffect(() => {
     setSelectedImage(product.image);
     setQuantity(1);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [product]);
+  }, [product.id]);
 
   return (
-    <div className="min-h-screen bg-[#faf8f3] py-8">
+    <div className="animate-rise min-h-screen bg-[#faf8f3] py-5 sm:py-8">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-6 flex items-center justify-between gap-3">
-          <button onClick={onBack} className="flex items-center gap-2 text-xs font-extrabold text-slate-600 hover:text-[#064E3B] uppercase">
+          <button onClick={onBack} className="flex items-center gap-2 text-xs font-extrabold text-slate-600 hover:text-[#064E3B] ">
             <ArrowLeft className="h-4 w-4" />
             <span>{isVi ? 'Quay lại danh mục' : 'Back to catalog'}</span>
           </button>
-          <span className="record-code text-[11px] font-bold text-slate-500 bg-white border border-slate-200 px-3 py-1">SKU {product.id.toUpperCase()}-2026</span>
+          <span className="record-code text-xs font-bold text-slate-600 bg-white border border-slate-200 px-3 py-1">SKU {product.id.toUpperCase()}-2026</span>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-5 space-y-4">
-            <div className="aspect-square bg-white border border-slate-200 overflow-hidden shadow-sm relative">
-              <MarketImage src={selectedImage} alt={name} fallbackLabel={name} className="h-full w-full object-cover" tone="produce" />
-              {product.hasPromo && <span className="absolute top-4 left-4 bg-[#E11D48] text-white text-xs font-black px-3 py-1 uppercase">{isVi ? 'Đang giảm giá' : 'Special sale'}</span>}
+            <div className="aspect-[4/3] sm:aspect-square bg-white border border-slate-200 overflow-hidden shadow-sm relative">
+              <MarketImage src={selectedImage} alt={name} className="h-full w-full object-cover" tone="produce" />
+              {product.hasPromo && <span className="absolute top-4 left-4 bg-[#E11D48] text-white text-xs font-black px-3 py-1 ">{isVi ? 'Đang giảm giá' : 'Special sale'}</span>}
             </div>
             {imageGallery.length > 1 && (
               <div className="flex gap-3">
                 {imageGallery.map((img) => (
-                  <button key={img} onClick={() => setSelectedImage(img)} className={`h-16 w-16 overflow-hidden border-2 bg-white ${selectedImage === img ? 'border-[#064E3B]' : 'border-slate-200 opacity-70'}`}>
-                    <MarketImage src={img} alt={name} fallbackLabel={name} className="h-full w-full object-cover" tone="produce" />
+                  <button key={img} aria-label={isVi ? 'Đổi ảnh' : 'Change photo'} onClick={() => setSelectedImage(img)} className={`h-16 w-16 overflow-hidden border-2 bg-white ${selectedImage === img ? 'border-[#064E3B]' : 'border-slate-200 opacity-70'}`}>
+                    <MarketImage src={img} alt={name} className="h-full w-full object-cover" tone="produce" />
                   </button>
                 ))}
               </div>
@@ -83,35 +83,35 @@ export default function ProductDetailPage({
 
           <main className="lg:col-span-4 space-y-6">
             <section>
-              <p className="text-xs font-extrabold text-slate-400 uppercase">{isVi ? 'Nhà cung cấp nông sản' : 'Local farm supplier'}</p>
+              <p className="text-xs font-extrabold text-slate-600 ">{isVi ? 'Nhà cung cấp nông sản' : 'Local farm supplier'}</p>
               <h1 className="mt-1 text-3xl font-black text-slate-950 leading-tight">{name}</h1>
               <div className="mt-2 flex items-center gap-2 text-sm">
-                <span className="font-black text-amber-500">★ {product.rating}</span>
-                <span className="font-semibold text-slate-400">({product.reviewCount} {isVi ? 'đánh giá khách hàng' : 'customer reviews'})</span>
+                <span className="font-black text-amber-800">★ {product.rating}</span>
+                <span className="font-semibold text-slate-600">({product.reviewCount} {isVi ? 'đánh giá khách hàng' : 'customer reviews'})</span>
               </div>
             </section>
 
             <section className="bg-emerald-50 border border-emerald-100 p-5 flex items-center justify-between gap-4">
               <div>
-                <p className="text-xs font-extrabold text-emerald-800 uppercase">{isVi ? 'Đơn giá' : 'Unit price'}</p>
+                <p className="text-xs font-extrabold text-emerald-800 ">{isVi ? 'Đơn giá' : 'Unit price'}</p>
                 <p className="text-4xl font-black text-[#064E3B]">{product.price.toLocaleString('vi-VN')}đ</p>
-                <p className="text-sm font-semibold text-slate-500">{isVi ? 'mỗi' : 'per'} {unit}</p>
+                <p className="text-sm font-semibold text-slate-600">{isVi ? 'mỗi' : 'per'} {unit}</p>
               </div>
               <div className="text-right">
-                <p className="text-xs font-extrabold text-slate-400 uppercase">{isVi ? 'Tình trạng' : 'Status'}</p>
-                <p className="text-lg font-black text-[#16A34A]">{product.stock > 0 ? (isVi ? `Còn hàng (${product.stock})` : `In stock (${product.stock})`) : (isVi ? 'Hết hàng' : 'Sold out')}</p>
+                <p className="text-xs font-extrabold text-slate-600 ">{isVi ? 'Tình trạng' : 'Status'}</p>
+                <p className="text-lg font-black text-[#15803D]">{product.stock > 0 ? (isVi ? `Còn hàng (${product.stock})` : `In stock (${product.stock})`) : (isVi ? 'Hết hàng' : 'Sold out')}</p>
               </div>
             </section>
 
             <section className="space-y-3">
-              <p className="text-xs font-extrabold text-slate-400 uppercase">{isVi ? 'Số lượng' : 'Quantity'}</p>
+              <p className="text-xs font-extrabold text-slate-600 ">{isVi ? 'Số lượng' : 'Quantity'}</p>
               <div className="flex gap-3">
                 <div className="flex items-center bg-white border border-slate-200">
-                  <button onClick={() => setQuantity((q) => Math.max(1, q - 1))} className="h-12 w-12 flex items-center justify-center text-[#064E3B]" type="button"><Minus className="h-4 w-4" /></button>
+                  <button onClick={() => setQuantity((q) => Math.max(1, q - 1))} className="h-12 w-12 flex items-center justify-center text-[#064E3B]" type="button" aria-label={isVi ? 'Giảm số lượng' : 'Decrease quantity'}><Minus className="h-4 w-4" /></button>
                   <span className="h-12 w-14 flex items-center justify-center font-black text-slate-900">{quantity}</span>
-                  <button onClick={() => setQuantity((q) => Math.min(product.stock, q + 1))} className="h-12 w-12 flex items-center justify-center text-[#064E3B]" type="button"><Plus className="h-4 w-4" /></button>
+                  <button onClick={() => setQuantity((q) => Math.min(product.stock, q + 1))} className="h-12 w-12 flex items-center justify-center text-[#064E3B]" type="button" aria-label={isVi ? 'Tăng số lượng' : 'Increase quantity'}><Plus className="h-4 w-4" /></button>
                 </div>
-                <button onClick={() => onAddToCart(product, quantity)} className="flex-1 bg-[#F4B400] hover:bg-amber-500 text-[#064E3B] font-black uppercase px-5 flex items-center justify-center gap-2" type="button">
+                <button onClick={() => onAddToCart(product, quantity)} className="flex-1 bg-[#F4B400] hover:bg-amber-500 text-[#064E3B] font-black px-5 flex items-center justify-center gap-2" type="button">
                   <ShoppingBag className="h-5 w-5" />
                   {isVi ? `Thêm vào giỏ (${(product.price * quantity).toLocaleString('vi-VN')}đ)` : 'Add to cart'}
                 </button>
@@ -119,12 +119,12 @@ export default function ProductDetailPage({
             </section>
 
             <section className="space-y-3 text-sm text-slate-600 leading-relaxed">
-              <div className="flex items-center gap-2 font-bold"><Truck className="h-5 w-5 text-[#16A34A]" />{isVi ? 'Giao nhanh TP. Hồ Chí Minh trong ngày' : 'Same-day delivery in Ho Chi Minh City'}</div>
-              <div className="flex items-center gap-2 font-bold"><MapPin className="h-5 w-5 text-[#16A34A]" />{isVi ? `Xuất xứ: ${product.originProvince}` : `Origin: ${product.originProvince}`}</div>
+              <div className="flex items-center gap-2 font-bold"><Truck className="h-5 w-5 text-[#15803D]" />{isVi ? 'Giao nhanh TP. Hồ Chí Minh trong ngày' : 'Same-day delivery in Ho Chi Minh City'}</div>
+              <div className="flex items-center gap-2 font-bold"><MapPin className="h-5 w-5 text-[#15803D]" />{isVi ? `Xuất xứ: ${product.originProvince}` : `Origin: ${product.originProvince}`}</div>
             </section>
 
             <section className="border-t border-slate-200 pt-5">
-              <p className="text-xs font-extrabold text-slate-400 uppercase">{isVi ? 'Mô tả sản phẩm' : 'Description'}</p>
+              <p className="text-xs font-extrabold text-slate-600 ">{isVi ? 'Mô tả sản phẩm' : 'Description'}</p>
               <p className="mt-2 text-slate-700 leading-relaxed">{description}</p>
             </section>
           </main>
@@ -134,9 +134,10 @@ export default function ProductDetailPage({
               <div className="h-10 w-10 bg-emerald-50 flex items-center justify-center text-emerald-800"><ShieldCheck className="h-5 w-5" /></div>
               <div>
                 <h2 className="text-lg font-black text-slate-950 leading-tight">{isVi ? 'Hồ sơ minh bạch sản phẩm' : 'Product evidence profile'}</h2>
-                <p className="text-xs font-bold text-[#064E3B] uppercase">{isVi ? 'Quy trình kiểm chứng từng lô' : 'Batch-stage evidence'}</p>
+                <p className="text-xs font-bold text-[#064E3B] ">{isVi ? 'Quy trình kiểm chứng từng lô' : 'Batch-stage evidence'}</p>
               </div>
             </div>
+            <StatusBadge status={product.integrityStatus} language={language} />
             {product.id === 'p1' ? (
               <div className="space-y-3">
                 {mangoStages.map((stage) => (
@@ -144,9 +145,9 @@ export default function ProductDetailPage({
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <p className="text-xs font-black text-slate-900">{stage.no}. {stage.name}</p>
-                        <p className="text-[11px] text-slate-500 mt-1">{stage.status}</p>
+                        <p className="text-xs text-slate-600 mt-1">{stage.status}</p>
                       </div>
-                      <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-100 px-2 py-0.5">{stage.level}</span>
+                      <span className="text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-100 px-2 py-0.5">{stage.level}</span>
                     </div>
                   </div>
                 ))}
@@ -154,12 +155,12 @@ export default function ProductDetailPage({
                   <QRCodeSVG value={batchUrl} size={132} marginSize={2} className="self-center" title={isVi ? 'Mã QR mở hồ sơ lô hàng' : 'QR code for the batch profile'} />
                   <p className="text-xs text-slate-600 leading-relaxed">{isVi ? 'Quét mã để mở hồ sơ của lô BATCH-MANGO-20260615-001 trên điện thoại.' : 'Scan to open the profile of batch BATCH-MANGO-20260615-001 on a phone.'}</p>
                 </div>
-                <button onClick={() => onViewEvidence(product)} className="w-full bg-[#064E3B] text-white font-black uppercase py-3 text-xs">
+                <button onClick={() => onViewEvidence(product)} className="w-full bg-[#064E3B] text-white font-black py-3 text-xs">
                   {isVi ? 'Xem hồ sơ bằng chứng' : 'View evidence profile'}
                 </button>
               </div>
             ) : (
-              <p className="text-sm text-slate-500 leading-relaxed">{isVi ? 'Sản phẩm này chỉ hiển thị trạng thái bằng chứng bên ngoài. Hồ sơ QR chi tiết hiện dành cho pilot Xoài Cát Chu Đồng Tháp.' : 'Full QR detail is only available for the Dong Thap Mango pilot product.'}</p>
+              <p className="text-sm text-slate-600 leading-relaxed">{isVi ? 'Sản phẩm này chỉ hiển thị trạng thái bằng chứng bên ngoài. Hồ sơ QR chi tiết hiện dành cho pilot Xoài Cát Chu Đồng Tháp.' : 'Full QR detail is only available for the Dong Thap Mango pilot product.'}</p>
             )}
           </aside>
         </div>
@@ -173,16 +174,16 @@ export default function ProductDetailPage({
 
         {relatedProducts.length > 0 && (
           <section className="mt-12">
-            <h2 className="text-xl font-black text-slate-950 uppercase mb-5">{isVi ? 'Sản phẩm liên quan' : 'Related products'}</h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <h2 className="text-xl font-black text-slate-950 mb-5">{isVi ? 'Sản phẩm liên quan' : 'Related products'}</h2>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-6">
               {relatedProducts.map((p) => {
                 const relatedName = productName(p, language);
                 return (
                   <button key={p.id} onClick={() => onRelatedClick(p)} className="bg-white border border-slate-200 text-left hover:shadow-md transition-shadow">
-                    <MarketImage src={p.image} alt={relatedName} fallbackLabel={relatedName} className="h-44 w-full object-cover" tone="produce" />
+                    <MarketImage src={p.image} alt={relatedName} className="h-44 w-full object-cover" tone="produce" />
                     <div className="p-4">
-                      <p className="text-xs font-bold text-slate-400 uppercase">{p.supplierName}</p>
-                      <h3 className="font-black text-slate-950 uppercase mt-1">{relatedName}</h3>
+                      <p className="text-xs font-bold text-slate-600 ">{p.supplierName}</p>
+                      <h3 className="font-black text-slate-950 mt-1">{relatedName}</h3>
                       <p className="text-[#064E3B] font-black mt-2">{p.price.toLocaleString('vi-VN')}đ</p>
                     </div>
                   </button>
@@ -199,7 +200,7 @@ export default function ProductDetailPage({
 function InfoBlock({ title, text }: { title: string; text: string }) {
   return (
     <div className="bg-white border border-slate-200 p-5">
-      <p className="text-xs font-extrabold text-slate-400 uppercase">{title}</p>
+      <p className="text-xs font-extrabold text-slate-600 ">{title}</p>
       <p className="text-sm text-slate-700 mt-2 leading-relaxed">{text}</p>
     </div>
   );

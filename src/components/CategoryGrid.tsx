@@ -31,22 +31,22 @@ export default function CategoryGrid({ onSelectCategory, activeCategory, languag
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-8">
           <div>
-            <span className="text-[10px] font-black text-[#16A34A] uppercase tracking-widest block mb-1">
+            <span className="text-xs font-black text-[#15803D] block mb-1">
               {isVi ? 'Mua theo nhóm thực phẩm' : 'Shop by food group'}
             </span>
-            <h2 className="text-2xl sm:text-3xl font-black italic text-[#064E3B] uppercase">
+            <h2 className="text-2xl sm:text-3xl font-black text-[#064E3B] ">
               {isVi ? 'Danh mục sản phẩm' : 'Browse Categories'}
             </h2>
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-xs text-gray-600 mt-1">
               {isVi ? 'Chọn nhóm hàng để xem sản phẩm sạch kèm trạng thái bằng chứng và hồ sơ nhà cung cấp.' : 'Select a category to view clean-food products with supplier evidence status.'}
             </p>
           </div>
-          <button onClick={() => handleTileClick('all', '')} className="text-xs font-black text-[#064E3B] hover:text-[#16A34A] hover:underline uppercase mt-3 md:mt-0">
+          <button onClick={() => handleTileClick('all', '')} className="text-xs font-black text-[#064E3B] hover:text-[#15803D] hover:underline mt-3 md:mt-0">
             {isVi ? 'Xem tất cả sản phẩm' : 'Show all items'}
           </button>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
           {categories.map((cat) => {
             const isActive = activeCategory === cat.id;
             return (
@@ -55,24 +55,18 @@ export default function CategoryGrid({ onSelectCategory, activeCategory, languag
                 className={`group flex flex-col bg-gray-50 border rounded-lg overflow-hidden transition-all duration-200 shadow-sm hover:shadow-md ${isActive ? 'border-2 border-[#16A34A] ring-2 ring-emerald-50 bg-emerald-50/10' : 'border-gray-200'}`}
                 id={`cat-tile-${cat.id}`}
               >
-                <button onClick={() => handleTileClick(cat.productFilter)} className="h-28 overflow-hidden relative cursor-pointer text-left">
-                  <MarketImage src={cat.image} alt={cat.name} fallbackLabel={cat.name} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" tone="farm" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent" />
-                  <div className="absolute bottom-2 left-3 right-3 text-white">
-                    <h3 className="font-extrabold text-xs uppercase leading-tight tracking-wide drop-shadow-sm">{cat.name}</h3>
-                  </div>
+                <button tabIndex={-1} aria-hidden="true" onClick={() => handleTileClick(cat.productFilter)} className="relative h-20 overflow-hidden sm:h-28 cursor-pointer text-left">
+                  <MarketImage src={cat.image} alt={cat.name} className="h-full w-full" tone="farm" />
                 </button>
                 <div className="p-3 flex-1 flex flex-col justify-between">
-                  <div className="flex flex-wrap gap-1">
+                  <h3><button onClick={() => handleTileClick(cat.productFilter)} className="min-h-8 text-left text-sm font-bold leading-5 text-[#064E3B] hover:underline">{cat.name}</button></h3>
+                  <div className="mt-2 hidden flex-wrap gap-1 sm:flex">
                     {cat.chips.map((chip) => (
-                      <button key={chip} onClick={() => handleTileClick(cat.productFilter, chip)} className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-white hover:bg-emerald-50 hover:text-[#064E3B] border border-gray-200 text-gray-600">
+                      <button key={chip} onClick={() => handleTileClick(cat.productFilter, chip)} className="text-xs font-bold px-1.5 py-1 rounded bg-white hover:bg-emerald-50 hover:text-[#064E3B] border border-gray-200 text-gray-600">
                         {chip}
                       </button>
                     ))}
                   </div>
-                  <button onClick={() => handleTileClick(cat.productFilter)} className="text-[10px] font-black text-[#064E3B] group-hover:text-[#16A34A] mt-3 uppercase text-left">
-                    {isVi ? 'Xem nhóm này' : 'Shop category'} →
-                  </button>
                 </div>
               </div>
             );

@@ -66,34 +66,34 @@ export default function ShopByNeed({ onSelectGroup, language = 'vi' }: ShopByNee
     <div className="bg-white py-12 border-b border-gray-100">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-8">
-          <span className="text-[10px] font-black text-[#16A34A] uppercase tracking-widest block mb-1">
+          <span className="text-xs font-black text-[#15803D] block mb-1">
             {isVi ? 'Gợi ý theo nhu cầu' : 'Tailored shopping'}
           </span>
-          <h2 className="text-2xl sm:text-3xl font-black italic text-[#064E3B] uppercase">
+          <h2 className="text-2xl sm:text-3xl font-black text-[#064E3B] ">
             {isVi ? 'Mua theo mục đích' : 'Shop by need'}
           </h2>
-          <p className="text-xs text-gray-500 mt-1">
+          <p className="text-xs text-gray-600 mt-1">
             {isVi ? 'Các nhóm sản phẩm được gợi ý theo bữa ăn, gia đình, văn phòng và quà tặng.' : 'Curated combinations for family meals, offices, children, and gifts.'}
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
+        <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 lg:grid-cols-5">
           {groups.map((group) => (
-            <div key={group.id} className="bg-gray-50 border border-gray-200 rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between" id={`shop-need-${group.id}`}>
+            <div key={group.id} className="w-[72%] shrink-0 snap-center sm:w-auto bg-gray-50 border border-gray-200 rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between" id={`shop-need-${group.id}`}>
               <div>
                 <div className="h-36 overflow-hidden relative">
-                  <MarketImage src={group.image} alt={group.title} fallbackLabel={group.title} className="w-full h-full object-cover" tone="produce" />
-                  <div className="absolute top-2 left-2 bg-black/70 text-[9px] font-black text-white px-2 py-0.5 rounded-full">
+                  <MarketImage src={group.image} alt={group.title} className="h-full w-full" tone="produce" />
+                  <div className="absolute top-2 left-2 bg-black/70 text-xs font-black text-white px-2 py-0.5 rounded-full">
                     {isVi ? 'Từ' : 'From'} {group.price}
                   </div>
                 </div>
                 <div className="p-4">
-                  <h3 className="font-extrabold text-sm uppercase text-gray-900 leading-snug">{group.title}</h3>
-                  <p className="text-[11px] text-gray-500 mt-2 leading-relaxed">{group.desc}</p>
+                  <h3 className="font-extrabold text-sm text-gray-900 leading-snug">{group.title}</h3>
+                  <p className="text-xs text-gray-600 mt-2 leading-relaxed">{group.desc}</p>
                 </div>
               </div>
               <div className="p-4 pt-0">
-                <button onClick={() => handleGroupClick(group.cat, group.query)} className="w-full bg-[#064E3B] hover:bg-emerald-900 text-white font-black text-[10px] uppercase py-2.5 rounded-md transition-all">
+                <button onClick={() => handleGroupClick(group.cat, group.query)} className="w-full bg-[#064E3B] hover:bg-emerald-900 text-white font-black min-h-11 text-sm rounded-md transition-all">
                   {isVi ? 'Xem gợi ý này' : 'Shop this list'}
                 </button>
               </div>

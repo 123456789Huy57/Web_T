@@ -90,17 +90,17 @@ export default function ProposedArchitecture({ onBack }: ProposedArchitecturePro
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10 space-y-12 animate-fade-in font-sans">
       <header className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-gray-200 pb-6 gap-4">
         <div>
-          <nav className="flex items-center gap-2 text-[10px] text-gray-400 uppercase mb-2">
+          <nav className="flex items-center gap-2 text-xs text-gray-600 mb-2">
             <button onClick={onBack} className="hover:text-[#064E3B] font-bold">Chợ</button>
             <span>/</span>
             <span className="text-[#064E3B] font-extrabold">Mô hình hệ thống</span>
           </nav>
-          <h2 className="text-2xl sm:text-3xl font-black text-[#064E3B] uppercase tracking-tight">Mô hình toàn vẹn hồ sơ được đề xuất</h2>
-          <p className="text-xs sm:text-sm text-gray-500 max-w-2xl mt-1">
+          <h2 className="text-2xl sm:text-3xl font-black text-[#064E3B] tracking-tight">Mô hình toàn vẹn hồ sơ được đề xuất</h2>
+          <p className="text-xs sm:text-sm text-gray-600 max-w-2xl mt-1">
             Cách GreenChain lưu sản phẩm, tuyên bố, bằng chứng và dấu vân tay hồ sơ để làm rõ trách nhiệm sau khi công bố.
           </p>
         </div>
-        <button onClick={onBack} className="bg-[#064E3B] hover:bg-[#043327] text-white px-5 py-2.5 rounded-md text-xs font-black uppercase self-start sm:self-center">Quay lại chợ</button>
+        <button onClick={onBack} className="bg-[#064E3B] hover:bg-[#043327] text-white px-5 py-2.5 rounded-md text-xs font-black self-start sm:self-center">Quay lại chợ</button>
       </header>
 
       <section className="bg-amber-50 border border-amber-200 rounded-lg p-6 flex flex-col md:flex-row items-start gap-4">
@@ -108,7 +108,7 @@ export default function ProposedArchitecture({ onBack }: ProposedArchitecturePro
           <Info className="h-6 w-6 text-amber-700" />
         </div>
         <div className="space-y-2">
-          <h4 className="text-sm font-black uppercase text-amber-900">Phân biệt rõ: sự thật và trách nhiệm</h4>
+          <h4 className="text-sm font-black text-amber-900">Phân biệt rõ: sự thật và trách nhiệm</h4>
           <p className="text-xs sm:text-sm text-amber-800 leading-relaxed">
             GreenChain Market <strong>không chứng minh sự thật tuyệt đối; nền tảng làm rõ ai chịu trách nhiệm.</strong> Record anchoring chỉ giúp phát hiện hồ sơ đã công bố có bị thay đổi sau đó hay không. Nếu nhà cung cấp tải lên một tệp giả ngay từ đầu, lớp toàn vẹn chỉ cho thấy tệp đó có bị sửa sau công bố không, chứ không chứng minh nội dung ban đầu là thật.
           </p>
@@ -117,9 +117,9 @@ export default function ProposedArchitecture({ onBack }: ProposedArchitecturePro
 
       <section className="bg-white border border-gray-100 rounded-lg p-6 sm:p-8 shadow-sm space-y-6">
         <div>
-          <span className="text-[10px] font-black text-[#16A34A] uppercase block mb-1">Luồng xử lý</span>
-          <h3 className="text-lg font-black text-gray-900 uppercase">Vòng đời công bố hồ sơ truy xuất</h3>
-          <p className="text-xs text-gray-500">Chọn từng bước để xem dữ liệu được tạo, kiểm tra và neo hồ sơ như thế nào.</p>
+          <span className="text-xs font-black text-[#15803D] block mb-1">Luồng xử lý</span>
+          <h3 className="text-lg font-black text-gray-900 ">Vòng đời công bố hồ sơ truy xuất</h3>
+          <p className="text-xs text-gray-600">Chọn từng bước để xem dữ liệu được tạo, kiểm tra và neo hồ sơ như thế nào.</p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4">
@@ -138,12 +138,12 @@ export default function ProposedArchitecture({ onBack }: ProposedArchitecturePro
                 {index < steps.length - 1 && <div className="absolute right-[-10px] top-1/2 -translate-y-1/2 z-10 hidden lg:block text-gray-300 pointer-events-none"><ArrowRight className="h-5 w-5" /></div>}
                 <div className="flex items-center justify-between mb-3">
                   <div className={`p-2 rounded-md border ${step.color}`}><Icon className="h-4 w-4" /></div>
-                  <span className="text-[10px] font-bold text-gray-400">0{step.id}</span>
+                  <span className="text-xs font-bold text-gray-600">0{step.id}</span>
                 </div>
-                <span className="text-[9px] font-black uppercase text-gray-400 block mb-0.5">{step.actor}</span>
-                <h4 className="text-xs font-extrabold text-gray-900 uppercase mb-1">{step.title}</h4>
-                <p className="text-[11px] text-gray-500 leading-relaxed line-clamp-2">{step.desc}</p>
-                <div className="text-[10px] text-[#16A34A] font-bold uppercase mt-3 text-right">{isSelected ? 'Ẩn chi tiết' : 'Xem chi tiết'}</div>
+                <span className="text-xs font-black text-gray-600 block mb-0.5">{step.actor}</span>
+                <h4 className="text-xs font-extrabold text-gray-900 mb-1">{step.title}</h4>
+                <p className="text-xs text-gray-600 leading-relaxed line-clamp-2">{step.desc}</p>
+                <div className="text-xs text-[#15803D] font-bold mt-3 text-right">{isSelected ? 'Ẩn chi tiết' : 'Xem chi tiết'}</div>
               </button>
             );
           })}
@@ -151,21 +151,21 @@ export default function ProposedArchitecture({ onBack }: ProposedArchitecturePro
 
         {activeStep !== null && (
           <div className="bg-[#FFF7ED]/30 border border-orange-100 rounded-lg p-5 sm:p-6 animate-scale-in space-y-4">
-            <h3 className="text-base font-black text-[#064E3B] uppercase">Chi tiết bước 0{steps[activeStep].id}: {steps[activeStep].title}</h3>
+            <h3 className="text-base font-black text-[#064E3B] ">Chi tiết bước 0{steps[activeStep].id}: {steps[activeStep].title}</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs leading-relaxed text-gray-600">
               <div className="space-y-2">
                 <p><strong>Bên thực hiện:</strong> {steps[activeStep].actor}</p>
                 <p><strong>Thiết kế dữ liệu:</strong> {steps[activeStep].desc}</p>
                 <p><strong>Đường đi dữ liệu:</strong> Dữ liệu JSON được ánh xạ với schema của từng lô để tránh gắn tuyên bố vào sai batch ID.</p>
               </div>
-              <div className="space-y-2 bg-white/70 p-4 rounded-lg border border-orange-100/50 text-[11px] text-gray-500">
-                <div className="flex items-center justify-between border-b border-gray-100 pb-1.5 mb-1.5 text-[10px] uppercase font-black text-gray-400">
+              <div className="space-y-2 bg-white/70 p-4 rounded-lg border border-orange-100/50 text-xs text-gray-600">
+                <div className="flex items-center justify-between border-b border-gray-100 pb-1.5 mb-1.5 text-xs font-black text-gray-600">
                   <span>Telemetry mô phỏng</span>
-                  <span className="text-emerald-600">Đang hoạt động</span>
+                  <span className="text-emerald-700">Đang hoạt động</span>
                 </div>
                 <div>METHOD: <span className="text-[#064E3B] font-bold">POST /api/traceability/anchor</span></div>
                 <div>PAYLOAD: batchId + actorRole + publishedAt</div>
-                <div className="truncate">PREV_HASH: <span className="text-amber-600">8f793e82a92c30df2b7123aa12891d...</span></div>
+                <div className="truncate">PREV_HASH: <span className="text-amber-800">8f793e82a92c30df2b7123aa12891d...</span></div>
               </div>
             </div>
           </div>
@@ -174,19 +174,19 @@ export default function ProposedArchitecture({ onBack }: ProposedArchitecturePro
 
       <section className="space-y-6">
         <div>
-          <span className="text-[10px] font-black text-[#16A34A] uppercase block mb-1">Cấu phần hệ thống</span>
-          <h3 className="text-xl font-black text-[#064E3B] uppercase">Các lớp chính trong GreenChain</h3>
-          <p className="text-xs text-gray-500">Các khối này hỗ trợ thương mại điện tử trước, sau đó mới bổ sung trách nhiệm và toàn vẹn hồ sơ.</p>
+          <span className="text-xs font-black text-[#15803D] block mb-1">Cấu phần hệ thống</span>
+          <h3 className="text-xl font-black text-[#064E3B] ">Các lớp chính trong GreenChain</h3>
+          <p className="text-xs text-gray-600">Các khối này hỗ trợ thương mại điện tử trước, sau đó mới bổ sung trách nhiệm và toàn vẹn hồ sơ.</p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {cards.map(([title, tech, desc]) => (
             <div key={title} className="bg-white border border-gray-100 rounded-lg p-5 hover:shadow-md transition-shadow space-y-3">
               <div className="flex items-start justify-between gap-2">
-                <h4 className="text-sm font-black text-gray-900 uppercase">{title}</h4>
-                <span className="text-[9px] font-bold uppercase bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-md border border-emerald-100 shrink-0">{tech}</span>
+                <h4 className="text-sm font-black text-gray-900 ">{title}</h4>
+                <span className="text-xs font-bold bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-md border border-emerald-100 shrink-0">{tech}</span>
               </div>
-              <p className="text-xs text-gray-500 leading-relaxed">{desc}</p>
-              <div className="pt-2 border-t border-gray-50 flex items-start gap-2 text-[11px] text-gray-600 bg-gray-50/50 p-2.5 rounded-md">
+              <p className="text-xs text-gray-600 leading-relaxed">{desc}</p>
+              <div className="pt-2 border-t border-gray-50 flex items-start gap-2 text-xs text-gray-600 bg-gray-50/50 p-2.5 rounded-md">
                 <Server className="h-3.5 w-3.5 text-[#064E3B] shrink-0 mt-0.5" />
                 <p className="font-medium">Vai trò: hỗ trợ mua bán, đối chiếu hồ sơ và xử lý trách nhiệm khi có chỉnh sửa hoặc khiếu nại.</p>
               </div>
@@ -196,8 +196,8 @@ export default function ProposedArchitecture({ onBack }: ProposedArchitecturePro
       </section>
 
       <section className="bg-[#064E3B] text-white rounded-lg p-8 space-y-4">
-        <span className="text-[10px] font-black text-emerald-300 uppercase block">Cơ chế phát hiện thay đổi</span>
-        <h3 className="text-xl sm:text-2xl font-black uppercase">Cách phát hiện chỉnh sửa âm thầm sau công bố</h3>
+        <span className="text-xs font-black text-emerald-300 block">Cơ chế phát hiện thay đổi</span>
+        <h3 className="text-xl sm:text-2xl font-black ">Cách phát hiện chỉnh sửa âm thầm sau công bố</h3>
         <p className="text-xs sm:text-sm text-emerald-100 leading-relaxed max-w-3xl">
           Khi một hồ sơ đã công bố bị sửa trực tiếp trong cơ sở dữ liệu, dấu vân tay tính lại sẽ không còn trùng với dấu đã neo. Hệ thống có thể chuyển trạng thái sản phẩm sang "Đang rà soát" và đưa hồ sơ vào hàng chờ quản trị.
         </p>
