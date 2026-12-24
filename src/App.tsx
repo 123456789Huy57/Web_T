@@ -10,23 +10,27 @@ import ProductCard from './components/ProductCard';
 import CartDrawer from './components/CartDrawer';
 import Footer from './components/Footer';
 
-// Phase 2 components
-import CategoryListing from './components/CategoryListing';
-import ProductDetailPage from './components/ProductDetailPage';
 import EvidenceDetailModal from './components/EvidenceDetailModal';
-import CheckoutPage from './components/CheckoutPage';
-import OrderHistoryPage from './components/OrderHistoryPage';
-import SupplierConsole from './components/SupplierConsole';
-import ProposedArchitecture from './components/ProposedArchitecture';
-import GovernanceConsole from './components/GovernanceConsole';
+import GuideSteps, { GuideDone } from './components/GuideSteps';
+import ReportDialog, { Report } from './components/ReportDialog';
 
 import { Product, CartItem, AuditLog } from './types';
 import { PRODUCTS, INITIAL_AUDIT_LOGS } from './data';
 import { ShieldCheck, Filter, X } from 'lucide-react';
-import { TRANSLATIONS, Language } from './lib/translation';
+import { Language } from './lib/translation';
 import { productDescription, productName } from './lib/productCopy';
+import { applyAudit, AuditInput } from './lib/governance';
 
-// Trang này kéo theo Recharts nên chỉ tải khi người dùng mở.
+// Trang chủ và hồ sơ lô (đích của mã QR) tải trước, các màn khác tải khi mở. ProjectEvaluation kéo theo Recharts nên nặng nhất.
+const loadProduct = () => import('./components/ProductDetailPage');
+const loadGovernance = () => import('./components/GovernanceConsole');
+const ProductDetailPage = lazy(loadProduct);
+const GovernanceConsole = lazy(loadGovernance);
+const CategoryListing = lazy(() => import('./components/CategoryListing'));
+const CheckoutPage = lazy(() => import('./components/CheckoutPage'));
+const OrderHistoryPage = lazy(() => import('./components/OrderHistoryPage'));
+const SupplierConsole = lazy(() => import('./components/SupplierConsole'));
+const ProposedArchitecture = lazy(() => import('./components/ProposedArchitecture'));
 const ProjectEvaluation = lazy(() => import('./components/ProjectEvaluation'));
 
 // Dùng hash để app chạy được trong thư mục con và trên host tĩnh.
@@ -69,6 +73,23 @@ export default function App() {
 
   // High-fidelity state-based router
   const [currentView, setCurrentView] = useState<ViewState>({ type: 'homepage' });
+  const [reportFor, setReportFor] = useState<string | null>(null);
+  const [guide, setGuide] = useState<GuideDone>({ record: false, report: false, resolve: false });
+
+  // View giữ bản chụp sản phẩm lúc bấm. Lấy lại từ products để trạng thái mới hiện ngay.
+  const live = (product: Product) => products.find((p) => p.id === product.id) ?? product;
+  const mango = products.find((p) => p.id === 'p1');
+  const openRecord = () => mango && setCurrentView({ type: 'evidence-detail', product: mango });
+
+  // Đổi màn thì về đầu trang. Tải sẵn hai màn hay mở nhất khi máy rảnh.
+  useEffect(() => { window.scrollTo(0, 0); }, [currentView]);
+  useEffect(() => {
+    const timer = setTimeout(() => { void loadProduct(); void loadGovernance(); }, 1500);
+    return () => clearTimeout(timer);
+  }, []);
+  useEffect(() => {
+    if (currentView.type === 'evidence-detail') setGuide((g) => ({ ...g, record: true }));
+  }, [currentView]);
 
   // Synchronize URL with View State for high-fidelity QR page routing
   useEffect(() => {
@@ -80,12 +101,13 @@ export default function App() {
         hash === `#${BATCH_PATH}` ||
         hash === '#traceability/BATCH-MANGO-20260615-001'
       ) {
-        const mango = products.find(p => p.id === 'p1');
-        if (mango) {
-          setCurrentView({ type: 'evidence-detail', product: mango });
-        }
+        const target = PRODUCTS.find(p => p.id === 'p1');
+        if (target) setCurrentView({ type: 'evidence-detail', product: target });
       } else if (hash === '#governance' || hash === '#/governance') {
         setCurrentView({ type: 'governance' });
+      } else {
+        // Nút quay lại của trình duyệt: hết hash thì về trang chủ.
+        setCurrentView((view) => (view.type === 'evidence-detail' || view.type === 'governance' ? { type: 'homepage' } : view));
       }
     };
 
@@ -98,7 +120,7 @@ export default function App() {
       window.removeEventListener('popstate', handleLocationChange);
       window.removeEventListener('hashchange', handleLocationChange);
     };
-  }, [products]);
+  }, []);
 
   // Push state when view state changes
   useEffect(() => {
@@ -182,49 +204,30 @@ export default function App() {
     setCart([]);
   };
 
-  // Live record log creation
-  const handleAddAuditLog = (logData: Omit<AuditLog, 'id' | 'date' | 'hash'>) => {
-    const timestamp = new Date().toISOString().slice(0, 10);
-    const mockHash = Array.from({ length: 32 }, () => 
-      Math.floor(Math.random() * 16).toString(16)
-    ).join('');
-
-    const newLog: AuditLog = {
-      id: `log-${Date.now()}`,
-      productId: logData.productId,
-      productName: logData.productName,
-      date: timestamp,
-      type: logData.type,
-      description: logData.description,
-      actor: logData.actor,
-      hash: mockHash
-    };
-
-    setAuditLogs((prevLogs) => [newLog, ...prevLogs]);
+  const handleAddAuditLog = (input: AuditInput) => {
+    const wasOpen = products.find((p) => p.id === input.productId)?.integrityStatus === 'Under Review';
+    const next = applyAudit({ products, logs: auditLogs }, input);
+    setProducts(next.products);
+    setAuditLogs(next.logs);
+    if (wasOpen && input.type !== 'Dispute Filed') setGuide((g) => ({ ...g, resolve: true }));
   };
 
-  const handleUpdateProductStatus = (productId: string, status: Product['integrityStatus']) => {
-    setProducts((prevProducts) =>
-      prevProducts.map((p) =>
-        p.id === productId ? { ...p, integrityStatus: status } : p
-      )
-    );
-  };
-
-  // Dispute trigger from detail modal
-  const handleRaiseDispute = (productId: string, claimId: string, text: string) => {
-    const targetProd = products.find(p => p.id === productId);
-    if (!targetProd) return;
-
+  const handleReport = ({ productId, stage, text }: Report) => {
+    const target = products.find((p) => p.id === productId);
+    if (!target) return;
     handleAddAuditLog({
       productId,
-      productName: targetProd.name,
+      productName: target.name,
       type: 'Dispute Filed',
-      description: `Người dùng báo cáo điểm không khớp trong tuyên bố. Lý do: ${text}`,
-      actor: 'Hội đồng người tiêu dùng độc lập (đã đăng ký)'
+      description: `${stage}: ${text}`,
+      actor: 'Người mua (bản chạy thử)',
     });
-
-    handleUpdateProductStatus(productId, 'Under Review');
+    setGuide((g) => ({ ...g, report: true }));
+    setReportFor(null);
+    // Mở hồ sơ để người gửi thấy trạng thái vừa đổi. Sản phẩm chưa có hồ sơ chi tiết thì mở trang sản phẩm.
+    setCurrentView({ type: productId === 'p1' ? 'evidence-detail' : 'product-detail', product: target });
+    // Trên điện thoại khung trạng thái nằm dưới phần tóm tắt, nên cuộn tới đó.
+    if (window.innerWidth < 768) setTimeout(() => document.getElementById('status-title')?.scrollIntoView({ block: 'center' }), 60);
   };
 
   // Filter products based on storefront search inputs
@@ -249,12 +252,11 @@ export default function App() {
   const handleScrollToId = (id: string) => {
     const el = document.getElementById(id);
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
+      el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     }
   };
 
   const handleNavigate = (view: any) => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
     setCurrentView(view);
   };
 
@@ -275,14 +277,23 @@ export default function App() {
 
       {/* CORE ROUTING ENGINE */}
       <div className="flex-1">
+        <Suspense fallback={<div className="min-h-screen" role="status" aria-label={language === 'vi' ? 'Đang mở trang' : 'Loading'} />}>
         {currentView.type === 'homepage' && (
-          <main className="flex-1 animate-fade-in">
+          <main className="flex-1">
             {/* 1. HERO COMMERCE BANNER */}
             <Hero 
               onShopDealsClick={() => handleScrollToId('catalog-anchor')}
-              onTransparencyClick={() => handleScrollToId('transparency-spotlight')}
+              onTransparencyClick={openRecord}
               language={language}
-            />
+            >
+              <GuideSteps
+                done={guide}
+                language={language}
+                onRecord={openRecord}
+                onReport={() => setReportFor('p1')}
+                onResolve={() => setCurrentView({ type: 'governance' })}
+              />
+            </Hero>
 
             {/* 2. CATEGORY NAVIGATION GRID */}
             <CategoryGrid 
@@ -307,10 +318,8 @@ export default function App() {
             <div id="transparency-spotlight">
               <TransparencyPreview 
                 language={language}
-                onViewDetail={() => {
-                  const mango = products.find(p => p.id === 'p1');
-                  if (mango) setCurrentView({ type: 'product-detail', product: mango });
-                }}
+                status={mango?.integrityStatus ?? 'No changes'}
+                onViewDetail={openRecord}
               />
             </div>
 
@@ -331,11 +340,11 @@ export default function App() {
               
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div>
-                  <span className="text-[10px] font-black text-[#16A34A] uppercase tracking-widest block mb-1">{language === 'vi' ? 'Hàng mới về chợ' : 'Direct Procurement'}</span>
-                  <h3 className="text-xl sm:text-2xl font-black text-[#064E3B] uppercase">
+                  <span className="text-xs font-black text-[#15803D] block mb-1">{language === 'vi' ? 'Hàng mới về chợ' : 'Direct Procurement'}</span>
+                  <h3 className="text-xl sm:text-2xl font-black text-[#064E3B] ">
                     {language === 'vi' ? 'Sản phẩm tươi hôm nay' : 'Fresh Arrivals Today'}
                   </h3>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-gray-600">
                     {language === 'vi'
                       ? `Đang hiển thị ${filteredProducts.length} sản phẩm sạch phù hợp bộ lọc.`
                       : `Showing ${filteredProducts.length} clean food items matching your active filters.`}
@@ -347,9 +356,10 @@ export default function App() {
                   
                   {/* Status Toggle Filter */}
                   <div className="flex items-center gap-1.5 bg-gray-50 px-3 py-2 rounded-lg border border-gray-200">
-                    <Filter className="h-3.5 w-3.5 text-gray-400" />
-                    <span className="text-[10px] font-black text-gray-400 uppercase">{language === 'vi' ? 'Hồ sơ:' : 'Integrity:'}</span>
+                    <Filter className="h-3.5 w-3.5 text-gray-600" />
+                    <span className="text-xs font-black text-gray-600 ">{language === 'vi' ? 'Hồ sơ:' : 'Integrity:'}</span>
                     <select
+                      aria-label={language === 'vi' ? 'Lọc theo trạng thái hồ sơ' : 'Filter by record status'}
                       value={statusFilter}
                       onChange={(e) => setStatusFilter(e.target.value)}
                       className="text-xs bg-transparent border-none font-bold text-gray-800 focus:outline-none cursor-pointer"
@@ -364,9 +374,10 @@ export default function App() {
 
                   {/* Evidence Level Filter */}
                   <div className="flex items-center gap-1.5 bg-gray-50 px-3 py-2 rounded-lg border border-gray-200">
-                    <ShieldCheck className="h-3.5 w-3.5 text-[#16A34A]" />
-                    <span className="text-[10px] font-black text-gray-400 uppercase">{language === 'vi' ? 'Bằng chứng:' : 'Min Evidence:'}</span>
+                    <ShieldCheck className="h-3.5 w-3.5 text-[#15803D]" />
+                    <span className="text-xs font-black text-gray-600 ">{language === 'vi' ? 'Bằng chứng:' : 'Min Evidence:'}</span>
                     <select
+                      aria-label={language === 'vi' ? 'Lọc theo cấp bằng chứng' : 'Filter by evidence level'}
                       value={minEvidenceLevel}
                       onChange={(e) => setMinEvidenceLevel(Number(e.target.value))}
                       className="text-xs bg-transparent border-none font-bold text-gray-800 focus:outline-none cursor-pointer"
@@ -387,7 +398,7 @@ export default function App() {
                         setMinEvidenceLevel(4);
                         setStatusFilter('all');
                       }}
-                      className="text-xs font-bold text-[#E11D48] hover:underline flex items-center gap-1 bg-rose-50 px-3 py-2 rounded-lg"
+                      className="text-xs font-bold text-[#BE123C] hover:underline flex items-center gap-1 bg-rose-50 px-3 py-2 rounded-lg"
                       id="reset-filters-btn"
                     >
                       <X className="h-3.5 w-3.5" />
@@ -401,7 +412,7 @@ export default function App() {
               {/* PRODUCT CATALOG GRID */}
               <div>
                 {filteredProducts.length > 0 ? (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
                     {filteredProducts.map((p) => (
                       <ProductCard
                         key={p.id}
@@ -414,10 +425,9 @@ export default function App() {
                   </div>
                 ) : (
                   /* NO RESULTS */
-                  <div className="bg-gray-50/50 rounded-2xl border border-gray-200 py-16 px-6 text-center max-w-lg mx-auto space-y-4 font-mono">
-                    <span className="text-4xl block">{language === 'vi' ? 'Tìm kiếm' : 'Search'}</span>
-                    <h4 className="font-extrabold text-gray-900 text-sm uppercase">{language === 'vi' ? 'Không tìm thấy sản phẩm phù hợp' : 'No Matching Clean Foods Found'}</h4>
-                    <p className="text-xs text-gray-500 leading-relaxed font-sans">
+                  <div className="bg-gray-50/50 rounded-2xl border border-gray-200 py-16 px-6 text-center max-w-lg mx-auto space-y-4">
+                    <h4 className="font-extrabold text-gray-900 text-sm ">{language === 'vi' ? 'Không tìm thấy sản phẩm phù hợp' : 'No Matching Clean Foods Found'}</h4>
+                    <p className="text-xs text-gray-600 leading-relaxed font-sans">
                       {language === 'vi' ? 'Thử nới bộ lọc hoặc quay lại tất cả sản phẩm.' : 'Try broadening your filters or returning to all products.'}
                     </p>
                     <button
@@ -426,7 +436,7 @@ export default function App() {
                         setMinEvidenceLevel(4);
                         setStatusFilter('all');
                       }}
-                      className="bg-[#064E3B] hover:bg-emerald-950 text-white font-black text-xs px-6 py-3 rounded-xl uppercase tracking-wider cursor-pointer font-sans"
+                      className="bg-[#064E3B] hover:bg-emerald-950 text-white font-black text-xs px-6 py-3 rounded-xl cursor-pointer font-sans"
                     >
                       {language === 'vi' ? 'Đặt lại bộ lọc' : 'Reset filters'}
                     </button>
@@ -451,7 +461,7 @@ export default function App() {
 
         {currentView.type === 'product-detail' && (
           <ProductDetailPage
-            product={currentView.product}
+            product={live(currentView.product)}
             onAddToCart={(prod, qty) => handleAddToCart(prod, qty)}
             onViewEvidence={(prod) => setCurrentView({ type: 'evidence-detail', product: prod })}
             onBack={() => setCurrentView({ type: 'homepage' })}
@@ -463,8 +473,11 @@ export default function App() {
 
         {currentView.type === 'evidence-detail' && (
           <EvidenceDetailModal
-            product={currentView.product}
+            product={live(currentView.product)}
+            logs={auditLogs.filter((log) => log.productId === currentView.product.id)}
             language={language}
+            onReport={() => setReportFor(currentView.product.id)}
+            onOpenGovernance={() => setCurrentView({ type: 'governance' })}
             onBack={() => setCurrentView({ type: 'product-detail', product: currentView.product })}
           />
         )}
@@ -501,10 +514,7 @@ export default function App() {
             orders={orders}
             onSelectProduct={(prod) => setCurrentView({ type: 'product-detail', product: prod })}
             onViewEvidenceDetail={(prod) => setCurrentView({ type: 'evidence-detail', product: prod })}
-            onReportSuspiciousClaim={(prod) => {
-              handleRaiseDispute(prod.id, prod.claims[0]?.id || 'claim1', 'Người mua báo cáo tuyên bố môi trường đáng nghi.');
-              alert('Báo cáo nghi vấn đã được ghi nhận để đội quản trị nền tảng rà soát bằng chứng.');
-            }}
+            onReportSuspiciousClaim={(prod) => setReportFor(prod.id)}
             onBackToShopping={() => setCurrentView({ type: 'homepage' })}
             language={language}
           />
@@ -530,9 +540,7 @@ export default function App() {
         )}
 
         {currentView.type === 'project-evaluation' && (
-          <Suspense fallback={<div className="min-h-screen" />}>
-            <ProjectEvaluation onBack={() => setCurrentView({ type: 'homepage' })} />
-          </Suspense>
+          <ProjectEvaluation onBack={() => setCurrentView({ type: 'homepage' })} />
         )}
 
         {currentView.type === 'governance' && (
@@ -540,7 +548,7 @@ export default function App() {
             <div className="mb-4">
               <button
                 onClick={() => setCurrentView({ type: 'homepage' })}
-                className="text-xs font-bold text-gray-500 hover:text-gray-800 uppercase tracking-wider flex items-center gap-1 cursor-pointer"
+                className="text-xs font-bold text-gray-600 hover:text-gray-800 flex items-center gap-1 cursor-pointer"
               >
                 {language === 'vi' ? '← Quay lại chợ' : '← Back to Marketplace'}
               </button>
@@ -549,10 +557,11 @@ export default function App() {
               products={products}
               auditLogs={auditLogs}
               onAddAuditLog={handleAddAuditLog}
-              onUpdateProductStatus={handleUpdateProductStatus}
+              onOpenRecord={openRecord}
             />
           </div>
         )}
+        </Suspense>
       </div>
 
       {/* FOOTER */}
@@ -573,16 +582,10 @@ export default function App() {
         onOpenGovernanceConsole={() => {
           setCurrentView({ type: 'governance' });
         }}
-        onReportFiled={(msg) => {
-          handleAddAuditLog({
-            productId: 'p1',
-            productName: 'Xoài Cát Chu Đồng Tháp',
-            type: 'Dispute Filed',
-            description: msg,
-            actor: 'Người giám sát cộng đồng (ẩn danh)'
-          });
-        }}
+        onReport={() => setReportFor('p1')}
       />
+
+      <ReportDialog products={products} productId={reportFor} language={language} onClose={() => setReportFor(null)} onSubmit={handleReport} />
 
       {/* DRAWER PORTALS */}
       <CartDrawer

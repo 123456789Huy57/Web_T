@@ -97,4 +97,6 @@ export interface AuditLog {
   description: string;
   actor: string;
   hash: string; // Mock SHA-256 record fingerprint
+  /** Trạng thái hồ sơ trước và sau thao tác này, nếu thao tác có làm đổi trạng thái. */
+  change?: { from: IntegrityStatus; to: IntegrityStatus };
 }
