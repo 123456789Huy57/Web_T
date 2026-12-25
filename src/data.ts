@@ -123,11 +123,10 @@ export const PRODUCTS: ProductData[] = [
     category: 'viet-fruits',
     rating: 4.9,
     reviewCount: 248,
-    stock: 180,
+    stock: 96,
     supplierId: 's1',
     supplierName: 'Green Farm',
     description: 'Beautiful, fragrant Cat Chu mangoes from local Cao Lãnh groves. Famous for their smooth pulp, lack of fiber, and rich natural sweetness.',
-    evidenceCoverage: 'Highest',
     originProvince: 'Đồng Tháp',
     isOrganic: false,
     hasPromo: true,
@@ -147,29 +146,27 @@ export const PRODUCTS: ProductData[] = [
         description: 'Produced in strict accordance with Vietnamese Good Agricultural Practices, ensuring pesticide control.',
         evidence: {
           type: 'Government Certificate',
-          level: 1,
-          assurance: 'Dong Thap Dept of Ag, Cert ID: #VG-DT-2026-94',
-          documentUrl: 'VG-DT-2026-94-LEDGER',
+          assurance: 'Cơ quan chứng nhận Mẫu A, hồ sơ MAU-0001',
+          documentUrl: 'MAU-0001',
           date: '2026-04-12'
         },
         claimEvidenceFit: 'Strong',
         fitAnalysis: 'Government register supports that the farm is compliant with biological soil preparation and authorized fruit packaging rules.',
-        limitations: 'VietGAP certification sets limits but does not test individual boxes for physical residue. Our separate lab screens handle that.'
+        limitations: 'VietGAP certification sets limits but does not test individual boxes for residue. This batch has no independent lab result.'
       },
       {
         id: 'c1_2',
         title: 'Zero Chemical Ripening Agent',
-        description: 'Naturally tree-ripened and harvested manually. Absolutely no ethephon or carbamate exposure.',
+        description: 'Declared as tree-ripened, with no ripening agent used.',
         evidence: {
-          type: 'Third-Party Lab Test',
-          level: 1,
-          assurance: 'Eurofins Vietnam Testing, Chemical Screen #EVN-49012',
-          documentUrl: 'EUR-EVN-49012-B',
-          date: '2026-06-14'
+          type: 'Supplier Self-Declaration',
+          assurance: 'Biên bản tự kiểm tra của Green Farm, MAU-0002',
+          documentUrl: 'MAU-0002',
+          date: '2026-06-15'
         },
-        claimEvidenceFit: 'Strong',
-        fitAnalysis: 'Chromatography test screens for ethephon and general synthetic hormones. Detection is below instrument noise floor of <0.005 ppm.',
-        limitations: 'Validation is valid for the harvested batch #MANGO-20260615-001. Ripening speed can still fluctuate based on weather.'
+        claimEvidenceFit: 'Partial',
+        fitAnalysis: 'The self-check report covers this batch, but it comes from the supplier.',
+        limitations: 'There is no result from an independent lab for this batch.'
       }
     ]
   },
@@ -186,7 +183,6 @@ export const PRODUCTS: ProductData[] = [
     supplierId: 's2',
     supplierName: 'An Phú Organics',
     description: 'Vibrant, tender organic morning spinach (rau muống) hand-harvested daily in Củ Chi. Crisp stems and rich nutritional profile.',
-    evidenceCoverage: 'Highest',
     originProvince: 'Củ Chi',
     isOrganic: true,
     hasPromo: false,
@@ -201,18 +197,17 @@ export const PRODUCTS: ProductData[] = [
     claims: [
       {
         id: 'c2_1',
-        title: 'PGS Participatory Organic Certified',
-        description: 'Inspected and screened under the Participatory Guarantee System for local clean-food cooperatives.',
+        title: 'Organic, Peer-Checked by Farmers',
+        description: 'Farmers in the same group check each other’s plots against shared organic rules.',
         evidence: {
-          type: 'Third-Party Lab Test',
-          level: 1,
-          assurance: 'PGS Vietnam Regional Board, Registration #PGS-AP-9921',
-          documentUrl: 'PGS-AP-9921-X',
+          type: 'Supplier Self-Declaration',
+          assurance: 'Biên bản kiểm tra chéo của nhóm nông hộ, MAU-0003',
+          documentUrl: 'MAU-0003',
           date: '2026-05-10'
         },
         claimEvidenceFit: 'Strong',
-        fitAnalysis: 'Active registry documents show cross-audits performed by neighboring group farmers and local consumers on May 10, 2026.',
-        limitations: 'PGS relies heavily on peer review. While useful, it does not include laboratory mass-spectrometer sweeps for every single row.'
+        fitAnalysis: 'The report shows a cross-check by neighbouring farmers on 10 May 2026.',
+        limitations: 'A peer check is not an independent certificate, and it includes no lab test.'
       },
       {
         id: 'c2_2',
@@ -220,13 +215,12 @@ export const PRODUCTS: ProductData[] = [
         description: 'Irrigated using pristine well water drawn from deep clay layers, certified free of industrial arsenic.',
         evidence: {
           type: 'Soil/Water Sample',
-          level: 2,
-          assurance: 'Quatest 3 Water Contamination Panel #QT3-WA-9011',
-          documentUrl: 'QUATEST-WA-9011',
+          assurance: 'Phòng kiểm nghiệm Mẫu B, phiếu mẫu nước MAU-0004',
+          documentUrl: 'MAU-0004',
           date: '2026-03-22'
         },
         claimEvidenceFit: 'Strong',
-        fitAnalysis: 'Test report indicates that heavy metals, mercury, and arsenic are beneath permissible safety standards by Quatest 3.',
+        fitAnalysis: 'Test report indicates that heavy metals, mercury, and arsenic are below the permitted limits.',
         limitations: 'Water tests are updated bi-annually. Heavy rain events could theoretically cause temporary run-off variances in soil layers.'
       }
     ]
@@ -244,7 +238,6 @@ export const PRODUCTS: ProductData[] = [
     supplierId: 's3',
     supplierName: 'Highland Fresh',
     description: 'Juicy, fragrant Đà Lạt garden strawberries grown inside advanced climate greenhouses using sustainable drip technology.',
-    evidenceCoverage: 'Medium',
     originProvince: 'Đà Lạt',
     isOrganic: false,
     hasPromo: true,
@@ -273,7 +266,6 @@ export const PRODUCTS: ProductData[] = [
         description: 'Grown suspended in natural coconut coir fiber to completely isolate root structures from soil pathogens.',
         evidence: {
           type: 'Geotagged Photo/Video',
-          level: 3,
           assurance: 'Visual Farm Inspect Logs & GPS coordinates (Lat 11.97, Long 108.43)',
           documentUrl: 'HLF-GEO-COIR',
           date: '2026-05-30'
@@ -297,7 +289,6 @@ export const PRODUCTS: ProductData[] = [
     supplierId: 's4',
     supplierName: 'Mekong Farm',
     description: 'Premium thick golden yolks from hens that forage in Bến Tre orchards, fed with a proprietary mix of fresh turmeric and ginger.',
-    evidenceCoverage: 'Basic',
     originProvince: 'Bến Tre',
     isOrganic: false,
     hasPromo: false,
@@ -317,7 +308,6 @@ export const PRODUCTS: ProductData[] = [
         description: 'Flock is raised exclusively using preventative traditional herbs. No chemical antibiotics ever.',
         evidence: {
           type: 'Supplier Self-Declaration',
-          level: 4,
           assurance: 'Mekong Farm Poultry Logbook #BEN-2026-EGGS',
           documentUrl: 'MKF-POULTRY-LOG',
           date: '2026-06-20'
@@ -341,7 +331,6 @@ export const PRODUCTS: ProductData[] = [
     supplierId: 's5',
     supplierName: 'Terra Rice Mills',
     description: 'Grown in rich alluvial soils of the Mekong Delta, this premium brown rice is processed lightly to preserve the nutritious bran coat.',
-    evidenceCoverage: 'Highest',
     originProvince: 'An Giang',
     isOrganic: true,
     hasPromo: false,
@@ -355,13 +344,12 @@ export const PRODUCTS: ProductData[] = [
     claims: [
       {
         id: 'c5_1',
-        title: 'USDA Organic Certified Grain',
+        title: 'Organic Certified Grain',
         description: 'Tested organic grain grown and milled without synthetic chemical exposure.',
         evidence: {
           type: 'Government Certificate',
-          level: 1,
-          assurance: 'Control Union Inspection, Certificate ID: #CU-8290-AG',
-          documentUrl: 'CU-8290-AG-CERT',
+          assurance: 'Cơ quan chứng nhận Mẫu A, chứng nhận MAU-0005',
+          documentUrl: 'MAU-0005',
           date: '2026-02-18'
         },
         claimEvidenceFit: 'Strong',
@@ -383,7 +371,6 @@ export const PRODUCTS: ProductData[] = [
     supplierId: 's6',
     supplierName: 'BlueRiver Seafood',
     description: 'Fresh boneless sea bass fillet, immediately portioned and vacuum packed at a temperature-regulated Kiên Giang port facility.',
-    evidenceCoverage: 'Basic',
     originProvince: 'Kiên Giang',
     isOrganic: false,
     hasPromo: false,
@@ -402,7 +389,6 @@ export const PRODUCTS: ProductData[] = [
         description: 'Fish kept at continuous temperatures between 0°C to 3°C from catch until final retail packing.',
         evidence: {
           type: 'Supplier Self-Declaration',
-          level: 4,
           assurance: 'Vessel BR-920 Logbook Thermometer Records',
           documentUrl: 'BR920-TEMP-LOG',
           date: '2026-06-25'
@@ -426,7 +412,6 @@ export const PRODUCTS: ProductData[] = [
     supplierId: 's1',
     supplierName: 'Green Farm',
     description: 'Intensely fragrant passion fruit from the delta, famous for its high vitamin density and perfect sweet-tart culinary balance.',
-    evidenceCoverage: 'Medium',
     originProvince: 'Đồng Tháp',
     isOrganic: false,
     hasPromo: false,
@@ -444,9 +429,8 @@ export const PRODUCTS: ProductData[] = [
         description: 'Orchard soil tested free from harmful residues of historical wartime chemicals or agrochemicals.',
         evidence: {
           type: 'Soil/Water Sample',
-          level: 2,
-          assurance: 'SGS Vietnam Soil Quality Scan #SGS-SO-902-X',
-          documentUrl: 'SGS-SO-902-X-LEDGER',
+          assurance: 'Phòng kiểm nghiệm Mẫu B, phiếu mẫu đất MAU-0006',
+          documentUrl: 'MAU-0006',
           date: '2026-03-10'
         },
         claimEvidenceFit: 'Strong',
@@ -468,7 +452,6 @@ export const PRODUCTS: ProductData[] = [
     supplierId: 's3',
     supplierName: 'Highland Fresh',
     description: 'Rich, tangy goat milk cheese hand-crafted in small batches by independent cheesemakers, wrapped in natural local leaves.',
-    evidenceCoverage: 'Medium',
     originProvince: 'Đà Lạt',
     isOrganic: false,
     hasPromo: false,
@@ -486,9 +469,8 @@ export const PRODUCTS: ProductData[] = [
         description: 'Never blended with cow milk or reconstituted milk powders. Rich in essential probiotics.',
         evidence: {
           type: 'Third-Party Lab Test',
-          level: 1,
-          assurance: 'Pasteur Institute Dalat, Milk Identity Panel #PST-9921',
-          documentUrl: 'PST-9921-MILK',
+          assurance: 'Phòng kiểm nghiệm Mẫu C, phiếu sữa MAU-0007',
+          documentUrl: 'MAU-0007',
           date: '2026-05-15'
         },
         claimEvidenceFit: 'Strong',
@@ -510,7 +492,6 @@ export const PRODUCTS: ProductData[] = [
     supplierId: 's3',
     supplierName: 'Highland Fresh',
     description: 'Delicate, premium oyster mushrooms cultivated on clean oak-wood organic substrate logs in Đà Lạt highlands. Velvety flavor profile.',
-    evidenceCoverage: 'Self-declared',
     originProvince: 'Đà Lạt',
     isOrganic: false,
     hasPromo: false,
@@ -529,7 +510,6 @@ export const PRODUCTS: ProductData[] = [
         description: 'Naturally cultivated with zero chemical fungicide added during spawn colonization.',
         evidence: {
           type: 'Supplier Self-Declaration',
-          level: 4,
           assurance: 'Highland Fresh substrate record #MUSH-HLF-09',
           documentUrl: '', // EMPTY FOR MISSING
           date: '2026-06-12'
@@ -553,7 +533,6 @@ export const PRODUCTS: ProductData[] = [
     supplierId: 's4',
     supplierName: 'Mekong Farm',
     description: 'Fresh, organic sweet-water coconuts harvested manually from the coastal sands of Bến Tre. Extremely crisp, natural electrolyte beverage.',
-    evidenceCoverage: 'Basic',
     originProvince: 'Bến Tre',
     isOrganic: false,
     hasPromo: false,
@@ -572,7 +551,6 @@ export const PRODUCTS: ProductData[] = [
         description: 'Coconuts harvested in groves protected against industrial fertilizer or run-off.',
         evidence: {
           type: 'Soil/Water Sample',
-          level: 2,
           assurance: 'Soil salinity check #BEN-COCO-22',
           documentUrl: 'TAMPERED-DOC-HASH',
           date: '2026-04-18'
@@ -596,7 +574,6 @@ export const PRODUCTS: ProductData[] = [
     supplierId: 's1',
     supplierName: 'Green Farm',
     description: 'An elegant hand-woven bamboo basket curated with premium tree-ripened Cat Chu mangoes, sweet Dalat strawberries, and pristine Ben Tre coconuts. Suitable for meaningful, evidence-backed gifting.',
-    evidenceCoverage: 'Highest',
     originProvince: 'Đồng Tháp & Đà Lạt',
     isOrganic: false,
     hasPromo: true,
@@ -615,9 +592,8 @@ export const PRODUCTS: ProductData[] = [
         description: 'Every fruit variety placed in the basket is selected from our strict biological control farms with certified pesticide scans.',
         evidence: {
           type: 'Third-Party Lab Test',
-          level: 1,
-          assurance: 'Combined Eurofins & Pasteur Institute Screen Dossier #GC-HAMP-2026',
-          documentUrl: 'EUR-EVN-49012-B',
+          assurance: 'Phòng kiểm nghiệm Mẫu B và Mẫu C, hồ sơ MAU-0008',
+          documentUrl: 'MAU-0008',
           date: '2026-06-25'
         },
         claimEvidenceFit: 'Strong',
@@ -687,7 +663,7 @@ export const INITIAL_AUDIT_LOGS: AuditLog[] = [
     productName: 'Đồng Tháp Cat Chu Mangoes',
     date: '2026-06-16',
     type: 'Evidence Updated',
-    description: 'Uploaded Eurofins chemical screen EVN-49012 certifying ethephon & ripening agent-free status for harvested batch #MANGO-20260615-001.',
+    description: 'Thêm biên bản tự kiểm tra của lô xoài. Lô này chưa có kết quả từ phòng kiểm nghiệm độc lập.',
     actor: 'Trần Văn Sang (Green Farm)',
     hash: '3f23dae0f01de8390b1cde92a83e891a2a1b9c938d821389e023caef92a8b301'
   },
@@ -697,7 +673,7 @@ export const INITIAL_AUDIT_LOGS: AuditLog[] = [
     productName: 'Organic Fragrant Brown Rice Pack',
     date: '2026-05-20',
     type: 'Claim Created',
-    description: 'Registered official USDA Organic certificate by Control Union to the GreenChain proposed evidence registry.',
+    description: 'Đăng chứng nhận hữu cơ (mẫu) cho lô gạo lứt.',
     actor: 'Võ Quốc Bảo (Terra Rice Mills)',
     hash: 'fa39d2c109de8239db10cde2901de2390defab8c1a9bc3829da1e2d93b92837d'
   }

@@ -3,6 +3,7 @@ import { Activity, Hammer, History, PlusCircle, ShieldCheck, UserCheck } from 'l
 import { AuditLog, Complaint, ComplaintOutcome, Product } from '../types';
 import { SUPPLIERS } from '../data';
 import { productName } from '../lib/productCopy';
+import { evidenceLevel } from '../lib/lotRules';
 import { Action, applyAction, isSessionLog, recordStatus } from '../lib/governance';
 import StatusBadge, { STATUS } from './StatusBadge';
 
@@ -83,7 +84,7 @@ export default function GovernanceConsole({
   const [actor, setActor] = useState('');
   const [resolved, setResolved] = useState<string | null>(null);
 
-  const withStrongEvidence = products.filter((p) => p.claims.some((c) => c.evidence.level <= 2)).length;
+  const withStrongEvidence = products.filter((p) => p.claims.some((c) => evidenceLevel(c.evidence.type) <= 2)).length;
   const strongEvidenceShare = products.length ? Math.round((withStrongEvidence / products.length) * 100) : 0;
   const activeProduct = products.find((p) => p.id === selectedProductId);
   const nameOf = (log: AuditLog) => { const p = products.find((item) => item.id === log.productId); return p ? productName(p, 'vi') : log.productName; };

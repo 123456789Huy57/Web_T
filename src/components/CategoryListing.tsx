@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { AlertCircle, Check, Clock, Filter, RotateCcw, X } from 'lucide-react';
 import { Product } from '../types';
+import { evidenceLevel } from '../lib/lotRules';
 import { CATEGORIES } from '../data';
 import ProductCard from './ProductCard';
 import MarketImage from './MarketImage';
@@ -92,8 +93,8 @@ export default function CategoryListing({
       if (organicOnly && !p.isOrganic) return false;
       if (promoOnly && !p.hasPromo) return false;
       if (evidenceFilter === 'Attached' && p.isEvidenceMissing) return false;
-      if (evidenceFilter === 'BatchLevel' && (p.isEvidenceMissing || !p.claims.some((c) => c.evidence.level <= 4))) return false;
-      if (evidenceFilter === 'Independent' && (p.isEvidenceMissing || !p.claims.some((c) => c.evidence.level === 1 && c.evidence.type !== 'Supplier Self-Declaration'))) return false;
+      if (evidenceFilter === 'BatchLevel' && (p.isEvidenceMissing || p.claims.length === 0)) return false;
+      if (evidenceFilter === 'Independent' && (p.isEvidenceMissing || !p.claims.some((c) => evidenceLevel(c.evidence.type) === 1))) return false;
       if (evidenceFilter === 'NoChanges' && p.integrityStatus !== 'No changes') return false;
       if (evidenceFilter === 'UnderReview' && p.integrityStatus !== 'Under Review') return false;
       if (evidenceFilter === 'Missing' && !p.isEvidenceMissing) return false;

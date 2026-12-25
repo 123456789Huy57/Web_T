@@ -26,7 +26,7 @@ export default function FeaturedSuppliers({ onSelectSupplier, language = 'vi' }:
       image: 'https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=500&q=80',
       batchesCount: 4,
       coverage: '5/5',
-      evidence: isVi ? 'Có hồ sơ PGS' : 'PGS evidence attached',
+      evidence: isVi ? 'Có biên bản kiểm tra chéo' : 'Peer-check report attached',
     },
     {
       id: 's3',

@@ -2,6 +2,9 @@ import React, { useState } from 'react';
 import { AlertCircle, ArrowLeft, CheckCircle2, ChevronDown, ClipboardList, Database, FileText, Flag, MapPin, Truck, type LucideIcon } from 'lucide-react';
 import { AuditLog, AuditType, Complaint, ComplaintOutcome, Product } from '../types';
 import { isSessionLog } from '../lib/governance';
+import { evidenceLevel, receivedQuantity } from '../lib/lotRules';
+import { displayClaimText } from '../lib/productCopy';
+import { ERROR_REASON, FIT, MANGO_LOT, type StageKey } from '../lots';
 import { Language } from '../lib/translation';
 import MarketImage from './MarketImage';
 import StatusBadge, { STATUS } from './StatusBadge';
@@ -17,23 +20,6 @@ interface EvidenceDetailModalProps {
   language?: Language;
 }
 
-type EvidenceStage = {
-  key: string;
-  stage: string;
-  claim: string;
-  evidence: string[];
-  level: string;
-  assurance: string;
-  fit: string;
-  limitation: string;
-  integrity: string;
-  correctionHistory: string;
-  responsibleParty: string;
-  image: string;
-  icon: LucideIcon;
-  tone: 'green' | 'amber';
-};
-
 const EVENT: Partial<Record<AuditType, { vi: string; en: string }>> = {
   'Correction Logged': { vi: 'Đã ghi nhận chỉnh sửa', en: 'Correction logged' },
   'Evidence Updated': { vi: 'Đã cập nhật bằng chứng', en: 'Evidence updated' },
@@ -44,7 +30,12 @@ const OUTCOME: Record<ComplaintOutcome, { vi: string; en: string }> = {
   evidence_added: { vi: 'Đã bổ sung bằng chứng', en: 'Evidence was added' },
   not_upheld: { vi: 'Khiếu nại không đúng, hồ sơ giữ nguyên', en: 'Not upheld, the record is unchanged' },
 };
-const STAGE_KEYS = ['registration', 'harvest', 'inspection', 'transportation', 'delivery'];
+const LOT = MANGO_LOT;
+const STAGE_KEYS = LOT.stages.map((s) => s.key as string);
+const ICON: Record<StageKey, LucideIcon> = { registration: MapPin, harvest: ClipboardList, inspection: FileText, transportation: Truck, delivery: CheckCircle2 };
+const LAST_RECORDED = LOT.events.reduce((last, ev) => (ev.recordedAt > last ? ev.recordedAt : last), '');
+/** 2026-06-15 06:30 thành 06:30, 15/06/2026 */
+const when = (value: string) => { const [d, time] = value.split(' '); return `${time}, ${d.split('-').reverse().join('/')}`; };
 
 export default function EvidenceDetailModal({ product, logs, complaints, onReport, onOpenGovernance, onBack, language = 'vi' }: EvidenceDetailModalProps) {
   const [isTechOpen, setIsTechOpen] = useState(false);
@@ -63,89 +54,6 @@ export default function EvidenceDetailModal({ product, logs, complaints, onRepor
   // Chỉ kể những việc xảy ra trong phiên xem này: nhật ký mẫu ban đầu nằm ở trang quản trị.
   const otherChanges = logs.filter((log) => isSessionLog(log) && !log.complaintId);
 
-  const stages: EvidenceStage[] = [
-    {
-      key: 'registration',
-      stage: isVi ? 'Đăng ký lô' : 'Registration',
-      claim: 'Green Farm khai báo lô xoài thuộc hồ sơ nhà cung cấp Green Farm tại Đồng Tháp Farm Area A.',
-      evidence: ['Ảnh hồ sơ khu vườn', 'Thông tin đăng ký nhà cung cấp', 'Mã vùng trồng nội bộ'],
-      level: 'Theo nhà cung cấp và vùng trồng',
-      assurance: 'A1 — Tải lên thủ công',
-      fit: 'Khớp một phần',
-      limitation: 'Bằng chứng này hỗ trợ bối cảnh nhà cung cấp và khu vườn, nhưng không tự chứng minh từng quả xoài của lô này đến từ đúng khu vực đó.',
-      integrity: 'Không phát hiện thay đổi',
-      correctionHistory: 'Không có chỉnh sửa cho bước này.',
-      responsibleParty: 'Green Farm',
-      image: 'https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=900&q=80',
-      icon: MapPin,
-      tone: 'green',
-    },
-    {
-      key: 'harvest',
-      stage: isVi ? 'Thu hoạch' : 'Harvest',
-      claim: 'Lô BATCH-MANGO-20260615-001 được nhà cung cấp khai báo là thu hoạch ngày 15/06/2026 tại Đồng Tháp Farm Area A.',
-      evidence: ['Ảnh thu hoạch có mã lô', 'Nhật ký thu hoạch', 'Phiếu cân 100kg'],
-      level: 'Theo lô và sự kiện',
-      assurance: 'A3 — Siêu dữ liệu đã kiểm tra',
-      fit: 'Khớp mạnh',
-      limitation: 'Bằng chứng này hỗ trợ tuyên bố về thời gian và địa điểm thu hoạch, nhưng không chứng minh sản phẩm hữu cơ hoặc kết quả kiểm định thuốc bảo vệ thực vật.',
-      integrity: 'Không phát hiện thay đổi',
-      correctionHistory: 'Có chỉnh sửa về khối lượng: giá trị cũ 120kg, giá trị mới 100kg, được GreenChain Admin duyệt ngày 16/06/2026.',
-      responsibleParty: 'Green Farm',
-      image: 'https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=900&q=80',
-      icon: ClipboardList,
-      tone: 'green',
-    },
-    {
-      key: 'inspection',
-      stage: isVi ? 'Kiểm nghiệm nội bộ' : 'Inspection',
-      claim: 'Green Farm khai báo lô hàng đã được kiểm tra nội bộ trước khi vận chuyển.',
-      evidence: ['Biên bản tự kiểm tra nội bộ', 'Ảnh kiểm tra chất lượng xoài'],
-      level: 'Theo lô và sự kiện',
-      assurance: 'A1 — Tải lên thủ công',
-      fit: 'Khớp một phần',
-      limitation: 'Bằng chứng này cho thấy có ghi nhận kiểm tra nội bộ, nhưng không phải là kết quả kiểm nghiệm từ phòng lab độc lập.',
-      integrity: 'Không phát hiện thay đổi',
-      correctionHistory: 'Không có chỉnh sửa cho bước này.',
-      responsibleParty: 'Green Farm',
-      image: 'https://images.unsplash.com/photo-1581093458791-9d15482442f6?auto=format&fit=crop&w=900&q=80',
-      icon: FileText,
-      tone: 'green',
-    },
-    {
-      key: 'transportation',
-      stage: isVi ? 'Vận chuyển' : 'Transportation',
-      claim: 'Nhà cung cấp khai báo lô hàng được vận chuyển lạnh từ khu vực thu hoạch về kho GreenChain.',
-      evidence: ['Ảnh xe giao hàng lạnh', 'Tuyến giao nhận được khai báo', 'Chưa có log cảm biến nhiệt liên tục'],
-      level: 'Theo lô và sự kiện',
-      assurance: 'A1 — Tải lên thủ công',
-      fit: 'Khớp một phần',
-      limitation: 'Bằng chứng này hỗ trợ bối cảnh vận chuyển, nhưng chưa chứng minh nhiệt độ được duy trì liên tục trong toàn bộ chuyến đi.',
-      integrity: 'Không phát hiện thay đổi',
-      correctionHistory: 'Không có chỉnh sửa cho bước này.',
-      responsibleParty: 'Green Farm',
-      image: 'https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=900&q=80',
-      icon: Truck,
-      tone: 'amber',
-    },
-    {
-      key: 'delivery',
-      stage: isVi ? 'Giao nhận' : 'Delivery',
-      claim: 'Lô hàng được kho GreenChain tiếp nhận ngày 16/06/2026.',
-      evidence: ['Phiếu nhận kho chi tiết', 'Ảnh đối soát nhận hàng'],
-      level: 'Theo lô và sự kiện',
-      assurance: 'A2 — Có siêu dữ liệu',
-      fit: 'Khớp mạnh',
-      limitation: 'Bằng chứng này hỗ trợ việc nhập kho, nhưng không chứng minh tình trạng sản phẩm sau quá trình lưu kho.',
-      integrity: 'Không phát hiện thay đổi',
-      correctionHistory: 'Không có chỉnh sửa cho bước này.',
-      responsibleParty: 'Kho GreenChain',
-      image: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=900&q=80',
-      icon: CheckCircle2,
-      tone: 'green',
-    },
-  ];
-
   const statusText = isVi ? {
     'No changes': 'Chưa có khiếu nại nào đang mở.',
     'Under Review': 'Có khiếu nại đang mở. Quản trị cần đối chiếu tuyên bố với bằng chứng.',
@@ -157,22 +65,13 @@ export default function EvidenceDetailModal({ product, logs, complaints, onRepor
   };
 
   const summary = [
-    [isVi ? 'Sản phẩm' : 'Product', 'Xoài Cát Chu'],
-    [isVi ? 'Mã lô (Batch ID)' : 'Batch ID', 'BATCH-MANGO-20260615-001'],
-    [isVi ? 'Nhà cung cấp' : 'Supplier', 'Green Farm'],
-    [isVi ? 'Ngày thu hoạch khai báo' : 'Harvest date claim', '15/06/2026'],
-    [isVi ? 'Xuất xứ khai báo' : 'Origin claim', 'Đồng Tháp Farm Area A'],
+    [isVi ? 'Sản phẩm' : 'Product', isVi ? 'Xoài Cát Chu' : 'Cat Chu mango'],
+    [isVi ? 'Mã lô (Batch ID)' : 'Batch ID', LOT.id],
+    [isVi ? 'Nhà cung cấp' : 'Supplier', product.supplierName],
+    [isVi ? 'Kho đã nhận' : 'Received by the warehouse', `${receivedQuantity(LOT)} kg`],
+    [isVi ? 'Xuất xứ khai báo' : 'Origin claim', LOT.origin[language]],
     [isVi ? 'Giá bán' : 'Price', `${product.price.toLocaleString('vi-VN')}đ/${product.unit}`],
   ];
-
-  const detailLabels = [
-    [isVi ? 'Phạm vi bằng chứng' : 'Evidence Scope', 'level'],
-    [isVi ? 'Mức bảo đảm bằng chứng' : 'Evidence Assurance', 'assurance'],
-    [isVi ? 'Độ khớp tuyên bố - bằng chứng' : 'Claim-Evidence Fit', 'fit'],
-    [isVi ? 'Trạng thái toàn vẹn' : 'Integrity Status', 'integrity'],
-    [isVi ? 'Lịch sử chỉnh sửa' : 'Correction History', 'correctionHistory'],
-    [isVi ? 'Bên chịu trách nhiệm' : 'Responsible Party', 'responsibleParty'],
-  ] as const;
 
   return (
     <div className="bg-[#faf8f3] min-h-screen py-6 sm:py-10">
@@ -185,7 +84,7 @@ export default function EvidenceDetailModal({ product, logs, complaints, onRepor
             <ArrowLeft className="h-4 w-4" />
             <span>{isVi ? 'Quay lại sản phẩm' : 'Back to product'}</span>
           </button>
-          <span className="record-code text-xs font-bold text-slate-600 bg-white border border-slate-200 px-3 py-1">BATCH-MANGO-20260615-001</span>
+          <span className="record-code text-xs font-bold text-slate-600 bg-white border border-slate-200 px-3 py-1">{LOT.id}</span>
         </div>
 
         {isDemoProduct ? (
@@ -193,7 +92,7 @@ export default function EvidenceDetailModal({ product, logs, complaints, onRepor
             <section className="bg-white border border-slate-200 shadow-sm">
               <div className="bg-[#064E3B] text-white px-5 sm:px-6 py-5">
                 <p className="text-xs font-extrabold text-emerald-100 ">{isVi ? 'Hồ sơ bằng chứng theo lô' : 'Batch Evidence Profile'}</p>
-                <h1 className="text-2xl sm:text-3xl font-black mt-1">Xoài Cát Chu Đồng Tháp</h1>
+                <h1 className="text-2xl sm:text-3xl font-black mt-1">{isVi ? 'Xoài Cát Chu Đồng Tháp' : 'Dong Thap Cat Chu Mango'}</h1>
                 <p className="text-sm text-emerald-100 mt-2 max-w-2xl">
                   {isVi ? 'Hồ sơ này hiển thị tuyên bố, bằng chứng đi kèm, giới hạn bằng chứng và bên chịu trách nhiệm cho từng bước.' : 'This profile shows claims, attached evidence, evidence limits, and responsible parties for each stage.'}
                 </p>
@@ -267,17 +166,19 @@ export default function EvidenceDetailModal({ product, logs, complaints, onRepor
             <section className="space-y-4">
               <h2 className="text-lg font-black text-slate-900">{isVi ? 'Bằng chứng theo 5 bước' : 'Evidence in 5 stages'}</h2>
               <nav aria-label={isVi ? 'Các bước của lô hàng' : 'Batch stages'} className="hidden border border-slate-200 bg-white md:grid md:grid-cols-5">
-                {stages.map((stage, index) => (
+                {LOT.stages.map((stage, index) => (
                   <button key={stage.key} onClick={() => goTo(stage.key)} className="border-r border-slate-200 px-4 py-3 text-left last:border-r-0 hover:bg-slate-50">
-                    <span className="block text-sm font-bold text-slate-900">{index + 1}. {stage.stage}</span>
-                    <span className={`mt-0.5 block text-sm font-medium ${stage.tone === 'amber' ? 'text-amber-800' : 'text-slate-600'}`}>{stage.fit}</span>
+                    <span className="block text-sm font-bold text-slate-900">{index + 1}. {stage.name[language]}</span>
+                    <span className={`mt-0.5 block text-sm font-medium ${stage.key === 'transportation' ? 'text-amber-800' : 'text-slate-600'}`}>{FIT[stage.fit][language]}</span>
                   </button>
                 ))}
               </nav>
 
-              {stages.map((stage, index) => {
+              {LOT.stages.map((stage, index) => {
                 const isOpen = open.includes(stage.key);
-                const Icon = stage.icon;
+                const Icon = ICON[stage.key];
+                const amber = stage.key === 'transportation'; // bước còn thiếu số đo
+                const events = LOT.events.filter((ev) => ev.stage === stage.key);
                 return (
                 <article key={stage.key} id={`stage-${stage.key}`} className="animate-rise scroll-mt-4 md:scroll-mt-44 overflow-hidden border border-slate-200 bg-white shadow-sm" style={{ animationDelay: `${80 + index * 40}ms` }}>
                   <h3>
@@ -285,52 +186,78 @@ export default function EvidenceDetailModal({ product, logs, complaints, onRepor
                       onClick={() => toggle(stage.key)}
                       aria-expanded={isOpen}
                       aria-controls={`stage-${stage.key}-body`}
-                      className={`flex w-full items-center gap-3 border-l-4 px-4 py-4 text-left hover:bg-slate-50 sm:px-5 ${stage.tone === 'amber' ? 'border-l-amber-500' : 'border-l-emerald-700'}`}
+                      className={`flex w-full items-center gap-3 border-l-4 px-4 py-4 text-left hover:bg-slate-50 sm:px-5 ${amber ? 'border-l-amber-500' : 'border-l-emerald-700'}`}
                     >
-                      <span className={`flex h-9 w-9 shrink-0 items-center justify-center ${stage.tone === 'amber' ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-800'}`}>
+                      <span className={`flex h-9 w-9 shrink-0 items-center justify-center ${amber ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-800'}`}>
                         <Icon className="h-4 w-4" aria-hidden="true" />
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-sm font-medium text-slate-600">{isVi ? `Bước ${index + 1}` : `Stage ${index + 1}`}</span>
-                        <span className="block text-base font-black text-slate-950">{stage.stage}</span>
+                        <span className="block text-base font-black text-slate-950">{stage.name[language]}</span>
                       </span>
-                      <span className={`text-right text-sm font-bold ${stage.tone === 'amber' ? 'text-amber-800' : 'text-[#064E3B]'}`}>{stage.fit}</span>
+                      <span className={`text-right text-sm font-bold ${amber ? 'text-amber-800' : 'text-[#064E3B]'}`}>{FIT[stage.fit][language]}</span>
                       <ChevronDown className={`h-5 w-5 shrink-0 text-slate-600 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
                     </button>
                   </h3>
                   {isOpen && (
                   <div id={`stage-${stage.key}-body`} className="animate-rise grid grid-cols-1 gap-5 border-t border-slate-200 p-4 sm:p-5 lg:grid-cols-12">
                     <div className="lg:col-span-4">
-                      <MarketImage src={stage.image} alt={isVi ? `Ảnh minh họa bước ${stage.stage}` : `Illustration for ${stage.stage}`} fallbackLabel={isVi ? 'Ảnh minh họa' : 'Illustration'} icon={stage.icon} className="h-32 w-full border border-slate-200 lg:h-40" tone="evidence" />
+                      <MarketImage src={stage.image} alt={isVi ? `Ảnh minh họa bước ${stage.name.vi}` : `Illustration for ${stage.name.en}`} fallbackLabel={isVi ? 'Ảnh minh họa' : 'Illustration'} icon={Icon} className="h-32 w-full border border-slate-200 lg:h-40" tone="evidence" />
                     </div>
                     <div className="space-y-4 lg:col-span-8">
                       <div>
                         <p className="text-sm font-bold text-slate-600">{isVi ? 'Tuyên bố' : 'Claim'}</p>
-                        <p className="mt-1 text-sm font-semibold leading-relaxed text-slate-800">{stage.claim}</p>
+                        <p className="mt-1 text-sm font-semibold leading-relaxed text-slate-800">{stage.claim[language]}</p>
                       </div>
                       <div>
                         <p className="text-sm font-bold text-slate-600">{isVi ? 'Bằng chứng' : 'Evidence'}</p>
                         <ul className="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-2">
                           {stage.evidence.map((item) => (
-                            <li key={item} className="flex items-center gap-2 border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-700">
+                            <li key={item.vi} className="flex items-center gap-2 border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-700">
                               <FileText className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
-                              <span>{item}</span>
+                              <span>{item[language]}</span>
                             </li>
                           ))}
                         </ul>
                       </div>
                       <div className="border border-rose-100 bg-rose-50 p-3">
                         <p className="text-sm font-bold text-rose-800">{isVi ? 'Giới hạn của bằng chứng' : 'Evidence limitation'}</p>
-                        <p className="mt-1 text-sm font-semibold leading-relaxed text-slate-700">{stage.limitation}</p>
+                        <p className="mt-1 text-sm font-semibold leading-relaxed text-slate-700">{stage.limitation[language]}</p>
                       </div>
-                      <dl className="grid grid-cols-2 gap-x-5 gap-y-3 lg:grid-cols-3">
-                        {detailLabels.map(([label, key]) => (
-                          <div key={label} className={key === 'correctionHistory' ? 'max-lg:col-span-2' : ''}>
-                            <dt className="text-sm text-slate-600">{label}</dt>
-                            <dd className="mt-0.5 text-sm font-bold text-slate-900">{stage[key]}</dd>
-                          </div>
-                        ))}
+                      <dl className="grid grid-cols-1 gap-x-5 gap-y-3 sm:grid-cols-2">
+                        <div>
+                          <dt className="text-sm text-slate-600">{isVi ? 'Cấp bằng chứng' : 'Evidence level'}</dt>
+                          <dd className="mt-0.5 text-sm font-bold text-slate-900">{isVi ? 'Cấp' : 'Level'} {evidenceLevel(stage.evidenceType)}, {displayClaimText(stage.evidenceType, language).toLowerCase()}</dd>
+                        </div>
+                        <div>
+                          <dt className="text-sm text-slate-600">{isVi ? 'Bên chịu trách nhiệm' : 'Responsible party'}</dt>
+                          <dd className="mt-0.5 text-sm font-bold text-slate-900">{stage.responsible}</dd>
+                        </div>
                       </dl>
+                      <div>
+                        <p className="text-sm font-bold text-slate-600">{isVi ? 'Sự kiện đã ghi' : 'Recorded events'}</p>
+                        <ul className="mt-1 divide-y divide-slate-200 border-y border-slate-200">
+                          {events.map((ev) => {
+                            const error = LOT.errors.find((x) => x.eventId === ev.id);
+                            return (
+                              <li key={ev.id} className="py-2.5 text-sm text-slate-700">
+                                <p className={error ? 'text-slate-600' : 'text-slate-900'}>
+                                  <strong className={error ? 'font-bold line-through' : 'font-bold'}>{ev.quantity.value} {ev.quantity.unit}</strong>
+                                  {', '}{when(ev.happenedAt)}, {ev.place[language]}
+                                </p>
+                                <p className="mt-0.5 text-slate-600">
+                                  {ev.from === ev.to ? `${isVi ? 'Do' : 'Held by'} ${ev.from}${isVi ? ' giữ' : ''}` : `${isVi ? 'Từ' : 'From'} ${ev.from} ${isVi ? 'đến' : 'to'} ${ev.to}`}. {isVi ? 'Mã' : 'ID'} {ev.id}, {isVi ? 'ghi lúc' : 'recorded'} {when(ev.recordedAt)}
+                                </p>
+                                {error && (
+                                  <p className="mt-1.5 border-l-2 border-amber-500 pl-3 text-slate-800">
+                                    <strong>{isVi ? `Đã thay bằng ${error.replacedBy}` : `Replaced by ${error.replacedBy}`}</strong>, {ERROR_REASON[error.reason][language]}. {error.note[language]} {error.declaredBy}, {when(error.declaredAt)}
+                                  </p>
+                                )}
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </div>
                     </div>
                   </div>
                   )}
@@ -350,9 +277,9 @@ export default function EvidenceDetailModal({ product, logs, complaints, onRepor
               {isTechOpen && (
                 <div className="animate-rise border-t border-slate-200 p-5 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                   <TechBox label={isVi ? 'Mã bản ghi' : 'Record ID'} value="REC-20260615-001" />
-                  <TechBox label={isVi ? 'Thời điểm neo hồ sơ' : 'Anchor timestamp'} value="15/06/2026, 09:32" />
+                  <TechBox label={isVi ? 'Lần ghi cuối' : 'Last recorded'} value={when(LAST_RECORDED)} />
                   <div className="sm:col-span-2 bg-slate-50 border border-slate-200 p-3">
-                    <p className="text-xs font-extrabold text-slate-600 ">{isVi ? 'Dấu vân tay hồ sơ đã công bố' : 'Published record fingerprint'}</p>
+                    <p className="text-xs font-extrabold text-slate-600 ">{isVi ? 'Dấu vân tay hồ sơ, chuỗi mẫu' : 'Record fingerprint, sample string'}</p>
                     <p className="record-code text-xs font-bold text-emerald-800 break-all mt-1">8f3ab293e819b167a3f3a888c3fbc8293d01f92c10928a3f76901c27e8d121c2</p>
                   </div>
                 </div>

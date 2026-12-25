@@ -4,7 +4,7 @@ Giao diện sàn nông sản sạch. Mỗi lô hàng có một hồ sơ cho bi�
 
 Bài làm cho học phần phát triển web kinh doanh, 07/2026. Đây là bản frontend, chạy bằng dữ liệu mô phỏng, chưa có backend.
 
-![Hồ sơ lô xoài, bước vận chuyển](docs/images/ho-so-lo-hang.jpg)
+![Hồ sơ lô xoài, bước thu hoạch: lần ghi 120 kg bị thay bằng 100 kg, dòng cũ vẫn còn](docs/images/ho-so-lo-hang.jpg)
 
 ## Vấn đề
 
@@ -13,7 +13,8 @@ Nhãn "sạch" hay "an toàn" trên sàn không cho người mua biết dựa v�
 ## Các quy tắc chính
 
 - Mỗi tuyên bố phải có bằng chứng, giới hạn của bằng chứng và bên chịu trách nhiệm.
-- Bằng chứng có 4 cấp: chứng nhận hoặc kiểm nghiệm độc lập (1), mẫu đất nước (2), ảnh có vị trí (3), nhà cung cấp tự khai (4).
+- Bằng chứng có 4 cấp: chứng nhận hoặc kiểm nghiệm độc lập (1), mẫu đất nước (2), ảnh có vị trí (3), nhà cung cấp tự khai (4). Cấp suy ra từ loại bằng chứng, người đăng lô không tự chọn được. Kiểm tra chéo giữa các nông hộ tính là tự khai.
+- Tồn kho không được lớn hơn số kho đã nhận của lô.
 - Trạng thái hồ sơ được suy ra từ khiếu nại và nhật ký, không ai đặt tay được. Còn khiếu nại mở thì là "Đang rà soát". Hết khiếu nại mà hồ sơ từng được sửa thì là "Có hiệu chỉnh".
 - Chỉ quản trị đóng được khiếu nại, phải chọn kết quả và ghi lý do: hồ sơ đã sửa, đã bổ sung bằng chứng, hoặc khiếu nại không đúng. Có hai khiếu nại thì đóng từng cái.
 - Nhà cung cấp chỉ sửa được giá và tồn kho của lô mình, phải ghi lý do. Giá trị cũ nằm trong nhật ký. Việc này không đổi trạng thái hồ sơ.
@@ -35,7 +36,7 @@ Trang chủ có sẵn ba nút theo thứ tự này:
 | Nhà cung cấp (vai Green Farm) | Đăng lô kèm tuyên bố và bằng chứng, sửa giá và tồn kho của lô mình có ghi lý do |
 | Quản trị | Xem nhật ký, đóng khiếu nại theo kết quả, ghi nhận chỉnh sửa, xem điểm trách nhiệm của nhà cung cấp |
 
-![Bảng quản trị và khiếu nại](docs/images/quan-tri-khieu-nai.jpg)
+![Bảng quản trị: ba khiếu nại đang mở](docs/images/quan-tri-khieu-nai.jpg)
 
 Ảnh sản phẩm lấy từ Unsplash. Ảnh chụp ở trên làm trong môi trường không có mạng ngoài nên hiện biểu tượng thay cho ảnh.
 
@@ -72,15 +73,25 @@ Bổ sung sau khi nộp bài, có AI viết code.
 
 ### Khiếu nại có vòng đời riêng
 
-Trước đó một trường trạng thái gánh cả hồ sơ lẫn khiếu nại. Nhà cung cấp chỉ cần sửa giá là khiếu nại đang mở của người mua chuyển thành "đã có kết quả", dù chưa ai xử lý. Giờ khiếu nại là dữ liệu riêng, có 13 test cho các quy tắc, gồm trường hợp trên. Phần này có AI viết code.
+Trước đó một trường trạng thái gánh cả hồ sơ lẫn khiếu nại. Nhà cung cấp chỉ cần sửa giá là khiếu nại đang mở của người mua chuyển thành "đã có kết quả", dù chưa ai xử lý. Giờ khiếu nại là dữ liệu riêng, có test cho từng quy tắc, gồm trường hợp trên. Phần này có AI viết code.
+
+### Lô hàng ghi theo sự kiện
+
+Mỗi việc xảy ra với lô xoài là một sự kiện: lúc xảy ra, lúc ghi, địa điểm, số lượng kèm đơn vị, bên giao, bên nhận. Sự kiện đã ghi thì không sửa. Khi ghi sai, thêm sự kiện mới và một khai báo lỗi trỏ tới sự kiện cũ. Ví dụ trong lô mẫu: lúc thu hoạch ghi 120 kg theo dự kiến, phiếu cân là 100 kg, người mua thấy cả hai dòng và lý do.
+
+Cách làm này học theo [EPCIS của GS1](https://ref.gs1.org/guidelines/epcis-cbv), mục 5.9 về sự kiện ghi sai. Mình chỉ mượn ý ghi thêm thay vì sửa, chưa làm theo đúng định dạng của họ.
+
+`src/lib/lotRules.ts` kiểm lô có nhất quán không: số lượng không tăng dọc đường, các bước đúng thứ tự thời gian, đủ bên giao và bên nhận, mẫu gắn với lô không lấy trước ngày thu hoạch, tồn kho không quá số đã nhận. Quy tắc này tìm ra dữ liệu mẫu ban đầu sai: lô 100 kg mà bán 180 kg, và kết quả kiểm nghiệm có trước ngày thu hoạch. Ngày 25/12/2026 mình sửa lại dữ liệu đó.
+
+Cùng ngày, tên các tổ chức chứng nhận và phòng kiểm nghiệm có thật trong dữ liệu mẫu được đổi thành tên mẫu như "Phòng kiểm nghiệm Mẫu B", vì số chứng nhận trong bài là tự đặt.
 
 ## Giới hạn
 
-- Chỉ lô xoài thí điểm có hồ sơ đầy đủ 5 bước. Nội dung hồ sơ và bảng quản trị mới có tiếng Việt, phần khiếu nại trên hồ sơ có cả tiếng Anh.
+- Chỉ lô xoài thí điểm có hồ sơ đầy đủ 5 bước. Hồ sơ lô có tiếng Việt và tiếng Anh. Trang quản trị và khu nhà cung cấp mới có tiếng Việt.
 - Dữ liệu nằm trong bộ nhớ trình duyệt, tải lại trang là mất.
 - Mã dấu vân tay hồ sơ là chuỗi mẫu. Dự án chưa kết nối blockchain.
-- Biểu đồ ở mục "Đánh giá dự án" dùng số giả định, chưa phải kết quả khảo sát.
+- Chưa thử với người mua thật. Trang "Đánh giá dự án" chỉ có kế hoạch thử: giả thuyết, câu hỏi, cách đo. Biểu đồ số giả định trước đây đã bỏ ngày 25/12/2026.
 
 ## Công nghệ
 
-React 19, TypeScript, Vite, Tailwind CSS v4, Recharts, qrcode.react. Mã nguồn chính nằm ở `src/App.tsx` (trạng thái và điều hướng), `src/data.ts` (dữ liệu mô phỏng) và `src/components/`.
+React 19, TypeScript, Vite, Tailwind CSS v4, qrcode.react. Mã nguồn chính nằm ở `src/App.tsx` (trạng thái và điều hướng), `src/data.ts` và `src/lots.ts` (dữ liệu mô phỏng), `src/lib/` (quy tắc và test) và `src/components/`.

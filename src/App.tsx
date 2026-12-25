@@ -19,9 +19,11 @@ import { PRODUCTS, INITIAL_AUDIT_LOGS, INITIAL_COMPLAINTS } from './data';
 import { ShieldCheck, Filter, X } from 'lucide-react';
 import { Language } from './lib/translation';
 import { productDescription, productName } from './lib/productCopy';
+import { evidenceLevel } from './lib/lotRules';
+import { MANGO_LOT } from './lots';
 import { Action, applyAction, RecordState, withStatus } from './lib/governance';
 
-// Trang chủ và hồ sơ lô (đích của mã QR) tải trước, các màn khác tải khi mở. ProjectEvaluation kéo theo Recharts nên nặng nhất.
+// Trang chủ và hồ sơ lô (đích của mã QR) tải trước, các màn khác tải khi mở.
 const loadProduct = () => import('./components/ProductDetailPage');
 const loadGovernance = () => import('./components/GovernanceConsole');
 const ProductDetailPage = lazy(loadProduct);
@@ -34,7 +36,7 @@ const ProposedArchitecture = lazy(() => import('./components/ProposedArchitectur
 const ProjectEvaluation = lazy(() => import('./components/ProjectEvaluation'));
 
 // Dùng hash để app chạy được trong thư mục con và trên host tĩnh.
-const BATCH_PATH = '/traceability/BATCH-MANGO-20260615-001';
+const BATCH_PATH = `/traceability/${MANGO_LOT.id}`;
 
 type ViewState = 
   | { type: 'homepage' }
@@ -66,6 +68,14 @@ const START: RecordState = { products: PRODUCTS, complaints: INITIAL_COMPLAINTS,
 const START_PRODUCTS = withStatus(START);
 const startProduct = (id: string) => START_PRODUCTS.find((p) => p.id === id) ?? START_PRODUCTS[0];
 
+/** Màn ứng với địa chỉ đang mở. null là địa chỉ không chỉ định màn nào. */
+function viewFromUrl(): ViewState | null {
+  const { pathname, hash } = window.location;
+  if (pathname === BATCH_PATH || hash === `#${BATCH_PATH}` || hash === `#${BATCH_PATH.slice(1)}`) return { type: 'evidence-detail', product: startProduct('p1') };
+  if (hash === '#governance' || hash === '#/governance') return { type: 'governance' };
+  return null;
+}
+
 export default function App() {
   const [records, setRecords] = useState<RecordState>(START);
   const products = useMemo(() => withStatus(records), [records]);
@@ -76,7 +86,7 @@ export default function App() {
   const [language, setLanguage] = useState<Language>('vi');
 
   // High-fidelity state-based router
-  const [currentView, setCurrentView] = useState<ViewState>({ type: 'homepage' });
+  const [currentView, setCurrentView] = useState<ViewState>(() => viewFromUrl() ?? { type: 'homepage' });
   const [reportFor, setReportFor] = useState<string | null>(null);
   const [guide, setGuide] = useState<GuideDone>({ record: false, report: false, resolve: false });
 
@@ -98,24 +108,10 @@ export default function App() {
   // Synchronize URL with View State for high-fidelity QR page routing
   useEffect(() => {
     const handleLocationChange = () => {
-      const path = window.location.pathname;
-      const hash = window.location.hash;
-      if (
-        path === BATCH_PATH ||
-        hash === `#${BATCH_PATH}` ||
-        hash === '#traceability/BATCH-MANGO-20260615-001'
-      ) {
-        setCurrentView({ type: 'evidence-detail', product: startProduct('p1') });
-      } else if (hash === '#governance' || hash === '#/governance') {
-        setCurrentView({ type: 'governance' });
-      } else {
-        // Nút quay lại của trình duyệt: hết hash thì về trang chủ.
-        setCurrentView((view) => (view.type === 'evidence-detail' || view.type === 'governance' ? { type: 'homepage' } : view));
-      }
+      const next = viewFromUrl();
+      // Nút quay lại của trình duyệt: hết hash thì về trang chủ.
+      setCurrentView((view) => next ?? (view.type === 'evidence-detail' || view.type === 'governance' ? { type: 'homepage' } : view));
     };
-
-    // Run on mount
-    handleLocationChange();
 
     window.addEventListener('popstate', handleLocationChange);
     window.addEventListener('hashchange', handleLocationChange);
@@ -239,7 +235,7 @@ export default function App() {
 
     const matchesCategory = selectedCategory === 'all' || p.category === selectedCategory;
 
-    const highestLevelOnProduct = Math.min(...p.claims.map(c => c.evidence.level));
+    const highestLevelOnProduct = Math.min(...p.claims.map(c => evidenceLevel(c.evidence.type)));
     const matchesEvidence = highestLevelOnProduct <= minEvidenceLevel;
 
     const matchesStatus = statusFilter === 'all' || p.integrityStatus === statusFilter;
@@ -382,9 +378,9 @@ export default function App() {
                       id="evidence-filter-select"
                     >
                       <option value={4}>{language === 'vi' ? 'Mọi cấp bằng chứng' : 'Any Evidence Level'}</option>
-                      <option value={3}>Level 3+ ({language === 'vi' ? 'Ảnh / bản đồ GPS' : 'Photo / GPS Map'})</option>
-                      <option value={2}>Level 2+ ({language === 'vi' ? 'Mẫu vật lý' : 'Physical Samples'})</option>
-                      <option value={1}>Level 1 ({language === 'vi' ? 'Chứng nhận độc lập / lab' : 'Independent certificate / Lab'})</option>
+                      <option value={3}>{language === 'vi' ? 'Cấp 3 trở lên' : 'Level 3 or better'} ({language === 'vi' ? 'Ảnh / bản đồ GPS' : 'Photo / GPS Map'})</option>
+                      <option value={2}>{language === 'vi' ? 'Cấp 2 trở lên' : 'Level 2 or better'} ({language === 'vi' ? 'Mẫu vật lý' : 'Physical Samples'})</option>
+                      <option value={1}>{language === 'vi' ? 'Cấp 1' : 'Level 1'} ({language === 'vi' ? 'Chứng nhận độc lập / lab' : 'Independent certificate / Lab'})</option>
                     </select>
                   </div>
 

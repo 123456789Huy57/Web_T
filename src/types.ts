@@ -5,7 +5,8 @@ export type EvidenceType =
   | 'Geotagged Photo/Video' 
   | 'Supplier Self-Declaration';
 
-export type ClaimEvidenceFit = 'Strong' | 'Partial' | 'Weak' | 'Not relevant';
+/** 'Pending' là lô vừa đăng, quản trị chưa đối chiếu. */
+export type ClaimEvidenceFit = 'Pending' | 'Strong' | 'Partial' | 'Weak' | 'Not relevant';
 
 export type GovernanceTier = 'Elite' | 'Standard' | 'Provisional';
 
@@ -15,8 +16,7 @@ export type IntegrityStatus = 'No changes' | 'Corrected' | 'Under Review';
 
 export interface Evidence {
   type: EvidenceType;
-  level: 1 | 2 | 3 | 4; // 1 = Highest (Certificate/Lab), 2 = Sample/Water, 3 = Geotagged Visual, 4 = Self-Declaration
-  assurance: string; // e.g. "USDA Organic Auditor ID: #920-F", "SGS Soil Analysis Report #1129"
+  assurance: string; // e.g. "Phòng kiểm nghiệm Mẫu B, phiếu MAU-0004"
   documentUrl: string; // Fake credential or record reference
   date: string;
 }
@@ -55,6 +55,7 @@ export interface Product {
   supplierId: string;
   supplierName: string;
   claims: Claim[];
+  /** Suy ra từ loại bằng chứng tốt nhất, xem coverageOf trong lib/lotRules.ts. */
   evidenceCoverage: EvidenceCoverage;
   /** Suy ra từ khiếu nại và nhật ký, xem recordStatus trong lib/governance.ts. */
   integrityStatus: IntegrityStatus;
@@ -88,8 +89,8 @@ export interface CartItem {
   quantity: number;
 }
 
-/** Dữ liệu gốc của sản phẩm. Trạng thái hồ sơ không lưu ở đây để không ai đặt tay được. */
-export type ProductData = Omit<Product, 'integrityStatus'>;
+/** Dữ liệu gốc của sản phẩm. Trạng thái hồ sơ và độ phủ không lưu ở đây để không ai đặt tay được. */
+export type ProductData = Omit<Product, 'integrityStatus' | 'evidenceCoverage'>;
 
 export type ComplaintOutcome = 'corrected' | 'evidence_added' | 'not_upheld';
 

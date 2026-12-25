@@ -44,7 +44,7 @@ export default function TrustStrip({ language = 'vi' }: TrustStripProps) {
               <div className="flex justify-between items-center mb-1.5 border-b border-orange-100/50 pb-1.5">
                 <span className="font-extrabold text-orange-950">{isVi ? 'TUYÊN BỐ' : 'CLAIM'}</span>
                 <span className="bg-emerald-100 text-[#064E3B] text-xs px-1 rounded font-bold ">
-                  {isVi ? 'Khớp mạnh' : 'Strong'}
+                  {isVi ? 'Khớp một phần' : 'Partial'}
                 </span>
               </div>
               <p className="font-bold text-gray-900">{isVi ? 'Không dùng chất ép chín' : 'No ripening agent used'}</p>
@@ -72,12 +72,12 @@ export default function TrustStrip({ language = 'vi' }: TrustStripProps) {
               <div className="flex justify-between items-center mb-1.5 border-b border-blue-100/50 pb-1.5">
                 <span className="font-extrabold text-blue-950">{isVi ? 'BẰNG CHỨNG' : 'EVIDENCE'}</span>
                 <span className="bg-blue-100 text-blue-800 text-xs px-1 rounded font-bold ">
-                  {isVi ? 'Lab' : 'Lab'}
+                  {isVi ? 'Cấp 4, tự khai' : 'Level 4, self-declared'}
                 </span>
               </div>
-              <p className="font-bold text-gray-950">Eurofins Vietnam Screen #EVN-49012</p>
+              <p className="font-bold text-gray-950">{isVi ? 'Biên bản tự kiểm tra của Green Farm' : 'Green Farm self-check report'}</p>
               <p className="text-xs text-gray-600 mt-1 leading-tight">
-                {isVi ? 'Đã xét nghiệm - Organophosphates: ND ở ngưỡng dưới 0,005 ppm' : 'Tested - Organophosphates: ND at below 0.005 ppm'}
+                {isVi ? 'Lô này chưa có kết quả từ phòng kiểm nghiệm độc lập.' : 'This batch has no independent lab result yet.'}
               </p>
             </div>
           </div>

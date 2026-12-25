@@ -37,7 +37,7 @@ export default function ProposedArchitecture({ onBack }: ProposedArchitecturePro
       id: 4,
       title: 'Xếp hạng bằng chứng',
       actor: 'GreenChain Engine',
-      desc: 'Hệ thống phân loại Evidence Level, Evidence Assurance và mức độ khớp giữa tuyên bố với bằng chứng.',
+      desc: 'Hệ thống xếp cấp 1 đến 4 theo loại bằng chứng. Quản trị đối chiếu mức độ khớp giữa tuyên bố với bằng chứng.',
       icon: Award,
       color: 'border-amber-500 text-amber-700 bg-amber-50',
     },
@@ -78,7 +78,7 @@ export default function ProposedArchitecture({ onBack }: ProposedArchitecturePro
   const cards = [
     ['Cơ sở dữ liệu sản phẩm và lô hàng', 'PostgreSQL / Cloud SQL', 'Lưu sản phẩm, giá, tồn kho, vùng trồng, nhà cung cấp và quan hệ giữa lô hàng với tuyên bố.'],
     ['Kho tệp bằng chứng', 'Secure Cloud Bucket', 'Lưu PDF, ảnh vùng trồng, ảnh thu hoạch, phiếu cân, biên bản kho và tệp kiểm nghiệm.'],
-    ['Bộ xếp hạng bằng chứng', 'Deterministic Evaluation Module', 'Phân loại bằng chứng theo Level 0-5, Assurance A0-A5 và Claim-Evidence Fit.'],
+    ['Bộ xếp hạng bằng chứng', 'Deterministic Evaluation Module', 'Suy ra cấp 1 đến 4 từ loại bằng chứng, người đăng không tự chọn cấp.'],
     ['Dịch vụ kiểm tra siêu dữ liệu', 'ExifParser / GPS Check', 'Đọc siêu dữ liệu từ ảnh hoặc tệp để phát hiện điểm không khớp với thời gian và địa điểm khai báo.'],
     ['Bộ tạo dấu vân tay hồ sơ', 'SHA-256', 'Tạo một mã đại diện cho đúng trạng thái hồ sơ tại thời điểm công bố.'],
     ['Lớp Record Integrity', 'Permissioned Ledger Concept', 'Lưu dấu vân tay, batch ID, timestamp và record ID để phát hiện chỉnh sửa sau công bố.'],
@@ -95,7 +95,7 @@ export default function ProposedArchitecture({ onBack }: ProposedArchitecturePro
             <span>/</span>
             <span className="text-[#064E3B] font-extrabold">Mô hình hệ thống</span>
           </nav>
-          <h2 className="text-2xl sm:text-3xl font-black text-[#064E3B] tracking-tight">Mô hình toàn vẹn hồ sơ được đề xuất</h2>
+          <h1 className="text-2xl sm:text-3xl font-black text-[#064E3B] tracking-tight">Mô hình toàn vẹn hồ sơ được đề xuất</h1>
           <p className="text-xs sm:text-sm text-gray-600 max-w-2xl mt-1">
             Cách GreenChain lưu sản phẩm, tuyên bố, bằng chứng và dấu vân tay hồ sơ để làm rõ trách nhiệm sau khi công bố.
           </p>
@@ -108,7 +108,7 @@ export default function ProposedArchitecture({ onBack }: ProposedArchitecturePro
           <Info className="h-6 w-6 text-amber-700" />
         </div>
         <div className="space-y-2">
-          <h4 className="text-sm font-black text-amber-900">Phân biệt rõ: sự thật và trách nhiệm</h4>
+          <h2 className="text-sm font-black text-amber-900">Phân biệt rõ: sự thật và trách nhiệm</h2>
           <p className="text-xs sm:text-sm text-amber-800 leading-relaxed">
             GreenChain Market <strong>không chứng minh sự thật tuyệt đối; nền tảng làm rõ ai chịu trách nhiệm.</strong> Record anchoring chỉ giúp phát hiện hồ sơ đã công bố có bị thay đổi sau đó hay không. Nếu nhà cung cấp tải lên một tệp giả ngay từ đầu, lớp toàn vẹn chỉ cho thấy tệp đó có bị sửa sau công bố không, chứ không chứng minh nội dung ban đầu là thật.
           </p>

@@ -84,16 +84,16 @@ export default function TransparencyPreview({ onViewDetail, status, language = '
                     {isVi ? 'Cấp bằng chứng cao nhất' : 'Highest evidence level'}
                   </span>
                   <span className="text-white font-extrabold block mt-1">
-                    {isVi ? 'Bằng chứng theo lô' : 'Batch-level evidence'}
+                    {isVi ? 'Cấp 3, ảnh có vị trí và giờ chụp' : 'Level 3, photos with location and time'}
                   </span>
                 </div>
 
                 <div>
                   <span className="text-emerald-300 font-bold block text-xs ">
-                    {isVi ? 'Mức bảo đảm' : 'Evidence assurance'}
+                    {isVi ? 'Còn thiếu' : 'Still missing'}
                   </span>
                   <span className="text-white font-extrabold block mt-1">
-                    {isVi ? 'A3 - Đã kiểm tra siêu dữ liệu' : 'A3 - Metadata checked'}
+                    {isVi ? 'Số đo nhiệt độ khi vận chuyển' : 'Temperature log for the trip'}
                   </span>
                 </div>
 

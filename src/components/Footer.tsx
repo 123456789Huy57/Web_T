@@ -55,9 +55,9 @@ export default function Footer({
           </div>
 
           <div>
-            <h4 className="font-extrabold text-xs text-gray-900 mb-4">
+            <h2 className="font-extrabold text-xs text-gray-900 mb-4">
               {isVi ? 'Danh mục mua sắm' : 'Shopping categories'}
-            </h4>
+            </h2>
             <ul className="space-y-2 text-xs">
               {categories.map(([key, label]) => (
                 <li key={key}>
@@ -70,9 +70,9 @@ export default function Footer({
           </div>
 
           <div>
-            <h4 className="font-extrabold text-xs text-gray-900 mb-4">
+            <h2 className="font-extrabold text-xs text-gray-900 mb-4">
               {isVi ? 'Hỗ trợ khách hàng' : 'Customer support'}
-            </h4>
+            </h2>
             <ul className="space-y-2 text-xs">
               <li><span className="text-gray-600 font-medium">{isVi ? 'Trung tâm hỗ trợ' : 'Help center'}</span></li>
               <li><span className="text-gray-600 font-medium">{isVi ? 'Câu hỏi về giao trong ngày' : 'Same-day delivery FAQ'}</span></li>
@@ -87,9 +87,9 @@ export default function Footer({
           </div>
 
           <div>
-            <h4 className="font-extrabold text-xs text-gray-900 mb-4">
+            <h2 className="font-extrabold text-xs text-gray-900 mb-4">
               {isVi ? 'Nhà cung cấp và quản trị' : 'Supplier and governance'}
-            </h4>
+            </h2>
             <ul className="space-y-3 text-xs">
               <li>
                 <button onClick={onOpenSupplierPortal} className="text-[#064E3B] hover:text-[#15803D] font-bold text-left">

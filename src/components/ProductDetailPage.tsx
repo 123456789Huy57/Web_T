@@ -2,6 +2,8 @@ import { QRCodeSVG } from 'qrcode.react';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, MapPin, Minus, Plus, ShieldCheck, ShoppingBag, Truck } from 'lucide-react';
 import { Product } from '../types';
+import { FIT, MANGO_LOT } from '../lots';
+import { evidenceLevel } from '../lib/lotRules';
 import { Language } from '../lib/translation';
 import { productDescription, productName, productNutritionNotes, productStorageAdvice, productUnit } from '../lib/productCopy';
 import MarketImage from './MarketImage';
@@ -17,15 +19,7 @@ interface ProductDetailPageProps {
   language?: Language;
 }
 
-const batchUrl = `${window.location.origin}${import.meta.env.BASE_URL}#/traceability/BATCH-MANGO-20260615-001`;
-
-const mangoStages = [
-  { no: 1, name: 'Đăng ký lô', level: 'Theo nhà cung cấp', status: 'Có bằng chứng đính kèm' },
-  { no: 2, name: 'Thu hoạch', level: 'Theo lô', status: 'Bằng chứng theo lô' },
-  { no: 3, name: 'Kiểm nghiệm nội bộ', level: 'Theo lô', status: 'Có bằng chứng đính kèm' },
-  { no: 4, name: 'Vận chuyển', level: 'Theo lô', status: 'Bằng chứng một phần' },
-  { no: 5, name: 'Giao nhận', level: 'Theo lô', status: 'Có bằng chứng đính kèm' },
-];
+const batchUrl = `${window.location.origin}${import.meta.env.BASE_URL}#/traceability/${MANGO_LOT.id}`;
 
 export default function ProductDetailPage({
   product,
@@ -139,20 +133,20 @@ export default function ProductDetailPage({
             <StatusBadge status={product.integrityStatus} language={language} />
             {product.id === 'p1' ? (
               <div className="space-y-3">
-                {mangoStages.map((stage) => (
-                  <div key={stage.no} className="border border-slate-100 p-3">
+                {MANGO_LOT.stages.map((stage, i) => (
+                  <div key={stage.key} className="border border-slate-100 p-3">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="text-xs font-black text-slate-900">{stage.no}. {stage.name}</p>
-                        <p className="text-xs text-slate-600 mt-1">{stage.status}</p>
+                        <p className="text-xs font-black text-slate-900">{i + 1}. {stage.name[language]}</p>
+                        <p className="text-xs text-slate-600 mt-1">{FIT[stage.fit][language]}</p>
                       </div>
-                      <span className="text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-100 px-2 py-0.5">{stage.level}</span>
+                      <span className="text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-100 px-2 py-0.5">{isVi ? 'Cấp' : 'Level'} {evidenceLevel(stage.evidenceType)}</span>
                     </div>
                   </div>
                 ))}
                 <div className="flex flex-col gap-3 border border-slate-100 p-3">
                   <QRCodeSVG value={batchUrl} size={132} marginSize={2} className="self-center" title={isVi ? 'Mã QR mở hồ sơ lô hàng' : 'QR code for the batch profile'} />
-                  <p className="text-xs text-slate-600 leading-relaxed">{isVi ? 'Quét mã để mở hồ sơ của lô BATCH-MANGO-20260615-001 trên điện thoại.' : 'Scan to open the profile of batch BATCH-MANGO-20260615-001 on a phone.'}</p>
+                  <p className="text-xs text-slate-600 leading-relaxed">{isVi ? `Quét mã để mở hồ sơ của lô ${MANGO_LOT.id} trên điện thoại.` : `Scan to open the profile of batch ${MANGO_LOT.id} on a phone.`}</p>
                 </div>
                 <button onClick={() => onViewEvidence(product)} className="w-full bg-[#064E3B] text-white font-black py-3 text-xs">
                   {isVi ? 'Xem hồ sơ bằng chứng' : 'View evidence profile'}

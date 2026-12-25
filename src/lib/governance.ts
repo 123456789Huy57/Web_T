@@ -1,4 +1,5 @@
 import type { AuditLog, AuditType, Complaint, ComplaintOutcome, IntegrityStatus, Product, ProductData } from '../types';
+import { coverageOf, stockLimit } from './lotRules';
 
 /** Loại nhật ký ghi lại khi đóng khiếu nại, theo kết quả. */
 const OUTCOME_LOG: Record<ComplaintOutcome, AuditType> = {
@@ -36,7 +37,7 @@ export function recordStatus(productId: string, { complaints, logs }: Records): 
 }
 
 export const withStatus = (state: RecordState): Product[] =>
-  state.products.map((p) => ({ ...p, integrityStatus: recordStatus(p.id, state) }));
+  state.products.map((p) => ({ ...p, integrityStatus: recordStatus(p.id, state), evidenceCoverage: coverageOf(p.claims) }));
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const day = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -82,6 +83,7 @@ export function applyAction(state: RecordState, action: Action, now = new Date()
       break;
     case 'update-commercial': {
       if (product.supplierId !== action.supplierId || !(action.price > 0) || !(action.stock >= 0)) return state;
+      if (action.stock > (stockLimit(product.id) ?? Infinity)) return state;
       const changes = [
         product.price !== action.price && `Đơn giá từ ${vnd(product.price)} thành ${vnd(action.price)}`,
         product.stock !== action.stock && `Tồn kho từ ${product.stock} thành ${action.stock}`,

@@ -95,11 +95,11 @@ const VI_SUBCATEGORY_COPY: Record<string, string> = {
 const VI_CLAIM_COPY: Record<string, string> = {
   'VietGAP Certified Orchard': 'Vườn có hồ sơ VietGAP',
   'Zero Chemical Ripening Agent': 'Không dùng chất ép chín hóa học',
-  'PGS Participatory Organic Certified': 'Có hồ sơ hữu cơ PGS',
+  'Organic, Peer-Checked by Farmers': 'Nhóm nông hộ tự kiểm tra chéo theo quy tắc hữu cơ',
   'Arsenic-Free Aquifer Water Irrigated': 'Tưới bằng nguồn nước được khai báo không nhiễm asen',
   'Soil-Less Coco Coir Cultured': 'Trồng trên giá thể xơ dừa',
   'No Antibiotics Administered': 'Tuyên bố không dùng kháng sinh',
-  'USDA Organic Certified Grain': 'Gạo có hồ sơ chứng nhận hữu cơ USDA',
+  'Organic Certified Grain': 'Gạo có chứng nhận hữu cơ (mẫu)',
   'Chilled Vessel Cold Chain': 'Có tuyên bố chuỗi lạnh khi vận chuyển',
   'Heavy Metal Free Soil Profile': 'Hồ sơ đất/nước không phát hiện kim loại nặng',
   'Goat Milk Source Profile': 'Hồ sơ nguồn sữa dê',

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { AlertTriangle, ArrowLeft, Package, ShieldCheck } from 'lucide-react';
 import { Product } from '../types';
+import { evidenceLevel } from '../lib/lotRules';
 import { Language } from '../lib/translation';
 import { productName } from '../lib/productCopy';
 import MarketImage from './MarketImage';
@@ -190,7 +191,7 @@ export default function OrderHistoryPage({
                               <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs font-bold">
                                 <div className="flex items-center gap-1 text-[#064E3B]">
                                   <ShieldCheck className="h-4 w-4 text-[#15803D]" />
-                                  <span>{isVi ? 'Cấp bằng chứng' : 'Evidence level'}: {it.product.claims[0]?.evidence.level ? (isVi ? `Cấp ${it.product.claims[0].evidence.level}` : `Level ${it.product.claims[0].evidence.level}`) : (isVi ? 'Tự khai' : 'Self-declared')}</span>
+                                  <span>{isVi ? 'Cấp bằng chứng' : 'Evidence level'}: {`${isVi ? 'Cấp' : 'Level'} ${Math.min(4, ...it.product.claims.map((c) => evidenceLevel(c.evidence.type)))}`}</span>
                                 </div>
                                 <span className="text-gray-600 font-medium">{isVi ? 'Độ phủ' : 'Coverage'}: {coverageLabel(it.product.evidenceCoverage)}</span>
                               </div>
