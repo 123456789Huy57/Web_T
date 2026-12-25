@@ -37,7 +37,6 @@ export interface Supplier {
   location: string;
   founded: number;
   reputationScore: number; // Percentage
-  disputesCount: number;
   responsibleParty: string; // Contact person and role
   governanceTier: GovernanceTier;
   bio: string;
@@ -57,6 +56,7 @@ export interface Product {
   supplierName: string;
   claims: Claim[];
   evidenceCoverage: EvidenceCoverage;
+  /** Suy ra từ khiếu nại và nhật ký, xem recordStatus trong lib/governance.ts. */
   integrityStatus: IntegrityStatus;
   description: string;
   
@@ -88,15 +88,44 @@ export interface CartItem {
   quantity: number;
 }
 
+/** Dữ liệu gốc của sản phẩm. Trạng thái hồ sơ không lưu ở đây để không ai đặt tay được. */
+export type ProductData = Omit<Product, 'integrityStatus'>;
+
+export type ComplaintOutcome = 'corrected' | 'evidence_added' | 'not_upheld';
+
+export interface Complaint {
+  id: string;
+  productId: string;
+  stage?: string;
+  text: string;
+  filedBy: string;
+  filedAt: string;
+  state: 'open' | 'resolved';
+  /** Ba trường dưới chỉ có khi khiếu nại đã đóng. */
+  outcome?: ComplaintOutcome;
+  note?: string;
+  resolvedBy?: string;
+  resolvedAt?: string;
+}
+
+export type AuditType =
+  | 'Claim Created'
+  | 'Evidence Updated'
+  | 'Dispute Filed'
+  | 'Correction Logged'
+  | 'Complaint Dismissed'
+  | 'Commercial Updated';
+
 export interface AuditLog {
   id: string;
   productId: string;
   productName: string;
   date: string;
-  type: 'Claim Created' | 'Evidence Updated' | 'Dispute Filed' | 'Correction Logged' | 'Status Changed';
+  type: AuditType;
   description: string;
   actor: string;
-  hash: string; // Mock SHA-256 record fingerprint
+  hash: string; // Chuỗi mẫu, không phải mã băm thật
+  complaintId?: string;
   /** Trạng thái hồ sơ trước và sau thao tác này, nếu thao tác có làm đổi trạng thái. */
   change?: { from: IntegrityStatus; to: IntegrityStatus };
 }

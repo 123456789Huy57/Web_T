@@ -1,15 +1,16 @@
 import React, { useRef, useState } from 'react';
 import { Activity, Hammer, History, PlusCircle, ShieldCheck, UserCheck } from 'lucide-react';
-import { AuditLog, Product } from '../types';
+import { AuditLog, Complaint, ComplaintOutcome, Product } from '../types';
 import { SUPPLIERS } from '../data';
 import { productName } from '../lib/productCopy';
-import { AuditInput, NEXT_STATUS } from '../lib/governance';
+import { Action, applyAction, isSessionLog, recordStatus } from '../lib/governance';
 import StatusBadge, { STATUS } from './StatusBadge';
 
 interface GovernanceConsoleProps {
   products: Product[];
-  auditLogs: AuditLog[];
-  onAddAuditLog: (input: AuditInput) => void;
+  logs: AuditLog[];
+  complaints: Complaint[];
+  onAct: (action: Action) => boolean;
   onOpenRecord: () => void;
 }
 
@@ -19,8 +20,23 @@ const eventLabel: Record<string, string> = {
   'Evidence Updated': 'Cập nhật bằng chứng',
   'Dispute Filed': 'Gửi khiếu nại',
   'Correction Logged': 'Ghi nhận chỉnh sửa',
-  'Status Changed': 'Đổi trạng thái',
+  'Complaint Dismissed': 'Khiếu nại không đúng',
+  'Commercial Updated': 'Sửa giá, tồn kho',
 };
+
+/** Việc quản trị làm được. Ba việc đầu đóng một khiếu nại, nên chỉ hiện khi sản phẩm có khiếu nại đang mở. */
+const CLOSE: Record<ComplaintOutcome, string> = {
+  corrected: 'Đóng khiếu nại: hồ sơ đã được sửa',
+  evidence_added: 'Đóng khiếu nại: đã bổ sung bằng chứng',
+  not_upheld: 'Đóng khiếu nại: khiếu nại không đúng',
+};
+const RECORD = {
+  'Correction Logged': 'Ghi nhận chỉnh sửa',
+  'Evidence Updated': 'Cập nhật bằng chứng',
+  'Dispute Filed': 'Gửi khiếu nại',
+};
+type Task = ComplaintOutcome | keyof typeof RECORD;
+const isOutcome = (task: Task): task is ComplaintOutcome => task in CLOSE;
 
 const tierLabel: Record<string, string> = {
   Elite: 'Rất tốt',
@@ -29,17 +45,6 @@ const tierLabel: Record<string, string> = {
   Provisional: 'Tạm duyệt',
 };
 
-const productNameByRaw: Record<string, string> = {
-  'Free-Range Herbal Eggs': 'Trứng gà thả vườn ăn thảo mộc',
-  'Đà Lạt Sweet Strawberries': 'Dâu tây ngọt Đà Lạt',
-  'Đồng Tháp Cat Chu Mangoes': 'Xoài Cát Chu Đồng Tháp',
-  'Organic Fragrant Brown Rice Pack': 'Gạo lứt thơm hữu cơ',
-};
-
-function displayLogProductName(name: string) {
-  return productNameByRaw[name] || name;
-}
-
 function displayActor(actor: string) {
   return actor
     .replace('Independent Lead Auditor', 'Kiểm toán viên độc lập')
@@ -47,25 +52,6 @@ function displayActor(actor: string) {
     .replace('Anonymized', 'ẩn danh')
     .replace('Supplier Manager', 'Quản lý nhà cung cấp')
     .replace('Platform Admin', 'Quản trị viên nền tảng');
-}
-
-function displayLogDescription(log: AuditLog) {
-  // Nhật ký tạo trong phiên giữ nguyên lời người ghi. Bốn dòng mẫu viết tiếng Anh nên dùng câu tóm tắt.
-  if (!/^log\d$/.test(log.id)) return log.description;
-  const product = displayLogProductName(log.productName);
-  if (log.type === 'Dispute Filed') {
-    return `Có khiếu nại về hồ sơ của ${product}. Lô hàng được chuyển sang trạng thái cần rà soát để đối chiếu tuyên bố, bằng chứng và bên chịu trách nhiệm.`;
-  }
-  if (log.type === 'Correction Logged') {
-    return `Đã ghi nhận chỉnh sửa cho ${product}. Giá trị cũ vẫn được giữ trong lịch sử để đảm bảo trách nhiệm giải trình.`;
-  }
-  if (log.type === 'Evidence Updated') {
-    return `Đã cập nhật bằng chứng cho ${product}. Hồ sơ mới cần được đối chiếu với tuyên bố đang hiển thị cho người mua.`;
-  }
-  if (log.type === 'Claim Created') {
-    return `Đã tạo tuyên bố mới cho ${product} và gắn vào hồ sơ trách nhiệm của nền tảng.`;
-  }
-  return log.description;
 }
 
 function displayResponsibleParty(party: string) {
@@ -80,52 +66,60 @@ function displayResponsibleParty(party: string) {
 
 export default function GovernanceConsole({
   products,
-  auditLogs,
-  onAddAuditLog,
+  logs,
+  complaints,
+  onAct,
   onOpenRecord,
 }: GovernanceConsoleProps) {
   const [logFilter, setLogFilter] = useState<string>('all');
   const underReview = products.filter((p) => p.integrityStatus === 'Under Review');
-  // Khiếu nại vừa gửi nằm đầu nhật ký: chọn sẵn sản phẩm đó để xử lý.
-  const [selectedProductId, setSelectedProductId] = useState<string>(() =>
-    underReview.find((p) => p.id === auditLogs[0]?.productId)?.id ?? products[0]?.id ?? '');
+  const open = complaints.filter((c) => c.state === 'open');
+  // Khiếu nại mới nhất đứng đầu: chọn sẵn để xử lý.
+  const [selectedProductId, setSelectedProductId] = useState<string>(() => open[0]?.productId ?? products[0]?.id ?? '');
+  const [selectedComplaintId, setSelectedComplaintId] = useState<string>(() => open[0]?.id ?? '');
   const formRef = useRef<HTMLFormElement>(null);
-  const [newLogType, setNewLogType] = useState<AuditLog['type']>('Correction Logged');
-  const [newLogDesc, setNewLogDesc] = useState('');
-  const [newLogActor, setNewLogActor] = useState('');
+  const [task, setTask] = useState<Task>(open.length ? 'corrected' : 'Correction Logged');
+  const [note, setNote] = useState('');
+  const [actor, setActor] = useState('');
   const [resolved, setResolved] = useState<string | null>(null);
 
   const withStrongEvidence = products.filter((p) => p.claims.some((c) => c.evidence.level <= 2)).length;
   const strongEvidenceShare = products.length ? Math.round((withStrongEvidence / products.length) * 100) : 0;
   const activeProduct = products.find((p) => p.id === selectedProductId);
-  const filteredLogs = logFilter === 'all' ? auditLogs : auditLogs.filter((log) => log.type === logFilter);
+  const nameOf = (log: AuditLog) => { const p = products.find((item) => item.id === log.productId); return p ? productName(p, 'vi') : log.productName; };
+  const openHere = open.filter((c) => c.productId === selectedProductId);
+  const complaint = openHere.find((c) => c.id === selectedComplaintId) ?? openHere[0];
+  const filteredLogs = logFilter === 'all' ? logs : logs.filter((log) => log.type === logFilter);
 
-  const handleCreateLog = (e: React.FormEvent) => {
+  const buildAction = (text: string, by: string): Action =>
+    isOutcome(task) ? { type: 'resolve-complaint', complaintId: complaint?.id ?? '', outcome: task, note: text, actor: by }
+      : task === 'Dispute Filed' ? { type: 'file-complaint', productId: selectedProductId, text, actor: by }
+        : { type: 'log-record', productId: selectedProductId, kind: task, note: text, actor: by };
+  // Chạy thử đúng quy tắc sẽ dùng khi lưu, để dòng báo trước không lệch với kết quả.
+  const preview = applyAction({ products, logs, complaints }, buildAction('xem trước', 'xem trước'));
+  const nextStatus = recordStatus(selectedProductId, preview);
+
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newLogDesc.trim() || !newLogActor.trim() || !activeProduct) return;
-
-    onAddAuditLog({
-      productId: activeProduct.id,
-      productName: activeProduct.name,
-      type: newLogType,
-      description: newLogDesc.trim(),
-      actor: newLogActor.trim(),
-    });
-
-    setResolved(activeProduct.id);
-    setNewLogDesc('');
-    setNewLogActor('');
+    if (!onAct(buildAction(note, actor))) return;
+    setResolved(selectedProductId);
+    setNote('');
+    setActor('');
+    setTask(preview.complaints.some((c) => c.productId === selectedProductId && c.state === 'open') ? 'corrected' : 'Correction Logged');
   };
 
-  const pick = (id: string) => {
+  const chooseProduct = (id: string, complaintId?: string) => {
+    const first = open.find((c) => c.productId === id);
     setSelectedProductId(id);
-    setNewLogType('Correction Logged');
+    setSelectedComplaintId(complaintId ?? first?.id ?? '');
+    setTask(first ? 'corrected' : 'Correction Logged');
     setResolved(null);
+  };
+  const pick = (c: Complaint) => {
+    chooseProduct(c.productId, c.id);
     formRef.current?.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     formRef.current?.querySelector<HTMLElement>('input')?.focus({ preventScroll: true });
   };
-  const nextStatus = NEXT_STATUS[newLogType];
-
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-4 space-y-6 sm:py-8 sm:space-y-8">
       <section className="bg-[#064E3B] text-white p-6 sm:p-8 rounded-lg shadow-lg">
@@ -134,7 +128,7 @@ export default function GovernanceConsole({
             <Activity className="h-3 w-3" />
             <span>Hồ sơ trách nhiệm nền tảng</span>
           </div>
-          <h2 className="text-3xl font-black tracking-tight sm:text-4xl">Bảng quản trị toàn vẹn và khiếu nại</h2>
+          <h1 className="text-3xl font-black tracking-tight sm:text-4xl">Bảng quản trị toàn vẹn và khiếu nại</h1>
           <p className="text-sm text-emerald-100/90 leading-relaxed">
             Khu vực dành cho quản trị viên, nhà cung cấp và đơn vị rà soát: xem lịch sử hồ sơ, ghi nhận chỉnh sửa, tiếp nhận khiếu nại và làm rõ bên chịu trách nhiệm.
           </p>
@@ -144,7 +138,7 @@ export default function GovernanceConsole({
       <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-white p-5 rounded-lg border border-gray-100 shadow-sm">
           <span className="text-gray-600 text-xs block font-bold ">Bản ghi nhật ký</span>
-          <span className="text-3xl font-black text-gray-900 mt-1 block">{auditLogs.length}</span>
+          <span className="text-3xl font-black text-gray-900 mt-1 block">{logs.length}</span>
           <span className="text-xs text-emerald-700 font-bold block mt-1">Dữ liệu mô phỏng trong phiên này</span>
         </div>
         <div className="bg-white p-5 rounded-lg border border-gray-100 shadow-sm">
@@ -152,7 +146,7 @@ export default function GovernanceConsole({
           <span className="text-3xl font-black text-[#BE123C] mt-1 block">
             {underReview.length} sản phẩm
           </span>
-          <span className="text-xs text-gray-600 block mt-1">Được chuyển vào quy trình kiểm tra</span>
+          <span className="text-xs text-gray-600 block mt-1">{open.length} khiếu nại đang mở</span>
         </div>
         <div className="bg-white p-5 rounded-lg border border-gray-100 shadow-sm">
           <span className="text-gray-600 text-xs block font-bold ">Tỷ lệ có bằng chứng</span>
@@ -162,21 +156,23 @@ export default function GovernanceConsole({
       </section>
 
       <section aria-labelledby="review-title" className="border border-gray-200 bg-white">
-        <h3 id="review-title" className="px-5 pt-4 text-lg font-extrabold text-gray-900">Sản phẩm đang rà soát</h3>
-        {underReview.length === 0 ? (
+        <h2 id="review-title" className="px-5 pt-4 text-lg font-extrabold text-gray-900">Khiếu nại đang mở</h2>
+        {open.length === 0 ? (
           <p className="px-5 pb-5 pt-2 text-sm text-gray-600">Không còn khiếu nại nào đang mở.</p>
         ) : (
           <ul className="mt-3 divide-y divide-gray-200 border-t border-gray-200">
-            {underReview.map((p) => {
-              const complaint = auditLogs.find((log) => log.productId === p.id && log.type === 'Dispute Filed');
+            {open.map((c) => {
+              const p = products.find((item) => item.id === c.productId);
+              if (!p) return null;
               return (
-                <li key={p.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center">
+                <li key={c.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center">
                   <div className="min-w-0 flex-1">
                     <p className="font-bold text-gray-900">{productName(p, 'vi')} <span className="font-medium text-gray-600">({p.supplierName})</span></p>
-                    <p className="mt-0.5 break-words text-sm text-gray-600">{complaint ? displayLogDescription(complaint) : 'Chưa có nội dung khiếu nại trong nhật ký.'}</p>
+                    <p className="mt-0.5 break-words text-sm text-gray-600">{c.stage ? `${c.stage}: ${c.text}` : c.text}</p>
+                    <p className="mt-0.5 text-sm text-gray-600">{c.filedBy}, {c.filedAt}</p>
                   </div>
                   <StatusBadge status={p.integrityStatus} />
-                  <button onClick={() => pick(p.id)} aria-label={`Xử lý ${productName(p, 'vi')}`} className="min-h-11 shrink-0 bg-[#064E3B] px-5 text-sm font-bold text-white hover:bg-emerald-950">Xử lý</button>
+                  <button onClick={() => pick(c)} aria-label={`Xử lý khiếu nại về ${productName(p, 'vi')}`} className="min-h-11 shrink-0 bg-[#064E3B] px-5 text-sm font-bold text-white hover:bg-emerald-950">Xử lý</button>
                 </li>
               );
             })}
@@ -195,7 +191,7 @@ export default function GovernanceConsole({
               <p className="text-xs text-gray-600">Lịch sử theo thời gian của tuyên bố, cập nhật bằng chứng, khiếu nại và chỉnh sửa.</p>
             </div>
             <div className="flex flex-wrap gap-1">
-              {['all', 'Claim Created', 'Evidence Updated', 'Dispute Filed', 'Correction Logged'].map((type) => (
+              {['all', 'Claim Created', 'Evidence Updated', 'Dispute Filed', 'Correction Logged', 'Commercial Updated'].map((type) => (
                 <button
                   key={type}
                   onClick={() => setLogFilter(type)}
@@ -221,7 +217,7 @@ export default function GovernanceConsole({
                       : 'bg-emerald-50 border-emerald-200 text-emerald-800';
 
               return (
-                <div key={log.id} className={`relative flex items-start gap-4 ${log.id.startsWith('log-') ? 'animate-rise' : ''}`}>
+                <div key={log.id} className={`relative flex items-start gap-4 ${isSessionLog(log) ? 'animate-rise' : ''}`}>
                   {idx !== filteredLogs.length - 1 && <div className="absolute left-3 top-6 bottom-[-24px] w-0.5 bg-gray-100" />}
                   <div className={`h-6 w-6 shrink-0 rounded-full flex items-center justify-center font-bold text-xs z-10 ${typeColor}`}>
                     {filteredLogs.length - idx}
@@ -232,11 +228,11 @@ export default function GovernanceConsole({
                         <span className={`px-2 py-0.5 text-xs font-black rounded border ${typeColor}`}>
                           {eventLabel[log.type]}
                         </span>
-                        <strong className="text-xs text-gray-900">{displayLogProductName(log.productName)}</strong>
+                        <strong className="text-xs text-gray-900">{nameOf(log)}</strong>
                       </div>
                       <span className="text-xs text-gray-600">{log.date}</span>
                     </div>
-                    <p className="mt-2 break-words text-sm leading-relaxed text-gray-700">{displayLogDescription(log)}</p>
+                    <p className="mt-2 break-words text-sm leading-relaxed text-gray-700">{log.description}</p>
                     {log.change && <p className="animate-status mt-2 text-sm text-gray-700">Trạng thái chuyển từ <strong>{STATUS[log.change.from].vi}</strong> thành <strong>{STATUS[log.change.to].vi}</strong>.</p>}
                     <div className="mt-3 flex flex-wrap items-center justify-between text-xs text-gray-600 pt-2 border-t border-dashed border-gray-200">
                       <span>Người ghi nhận: <strong className="text-gray-700">{displayActor(log.actor)}</strong></span>
@@ -256,34 +252,39 @@ export default function GovernanceConsole({
               <span>Cổng xử lý khiếu nại và chỉnh sửa</span>
             </h3>
             <p className="text-xs text-gray-600">
-              Dùng form này để ghi nhận chỉnh sửa, cập nhật bằng chứng hoặc đánh dấu lô hàng cần rà soát. Đây là mô phỏng thao tác quản trị trên hồ sơ đang công bố.
+              Chỉ quản trị đóng được khiếu nại, và phải chọn kết quả kèm lý do. Nhà cung cấp không tự đóng được. Dữ liệu mô phỏng.
             </p>
-            <form ref={formRef} onSubmit={handleCreateLog} className="space-y-3.5">
+            <form ref={formRef} onSubmit={handleSubmit} className="space-y-3.5">
               <label className="block">
                 <span className="block text-xs font-bold text-gray-600 mb-1">Chọn sản phẩm</span>
-                <select value={selectedProductId} onChange={(e) => { setSelectedProductId(e.target.value); setResolved(null); }} className="w-full p-2 text-xs rounded-md border border-gray-200 bg-gray-50 font-semibold">
+                <select value={selectedProductId} onChange={(e) => chooseProduct(e.target.value)} className="w-full p-2 text-xs rounded-md border border-gray-200 bg-gray-50 font-semibold">
                   {products.map((p) => <option key={p.id} value={p.id}>{productName(p, 'vi')} ({p.supplierName})</option>)}
                 </select>
               </label>
-              <div className="grid grid-cols-2 gap-2">
-                <label>
-                  <span className="block text-xs font-bold text-gray-600 mb-1">Loại thao tác</span>
-                  <select value={newLogType} onChange={(e) => setNewLogType(e.target.value as AuditLog['type'])} className="w-full p-2 text-xs rounded-md border border-gray-200 bg-gray-50 font-semibold">
-                    <option value="Correction Logged">Ghi nhận chỉnh sửa</option>
-                    <option value="Evidence Updated">Cập nhật bằng chứng</option>
-                    <option value="Dispute Filed">Gửi khiếu nại</option>
+              {isOutcome(task) && openHere.length > 1 && (
+                <label className="block">
+                  <span className="block text-xs font-bold text-gray-600 mb-1">Khiếu nại cần đóng</span>
+                  <select value={complaint?.id} onChange={(e) => setSelectedComplaintId(e.target.value)} className="w-full p-2 text-xs rounded-md border border-gray-200 bg-gray-50 font-semibold">
+                    {openHere.map((c) => <option key={c.id} value={c.id}>{c.filedAt}: {c.text.slice(0, 60)}</option>)}
                   </select>
                 </label>
-                <label>
-                  <span className="block text-xs font-bold text-gray-600 mb-1">Bên gửi</span>
-                  <input required value={newLogActor} onChange={(e) => setNewLogActor(e.target.value)} placeholder="Ví dụ: Bộ phận quản trị" className="w-full p-2 text-xs rounded-md border border-gray-200 bg-white" />
-                </label>
-              </div>
+              )}
+              <label className="block">
+                <span className="block text-xs font-bold text-gray-600 mb-1">Loại thao tác</span>
+                <select value={task} onChange={(e) => { setTask(e.target.value as Task); setResolved(null); }} className="w-full p-2 text-xs rounded-md border border-gray-200 bg-gray-50 font-semibold">
+                  {openHere.length > 0 && Object.entries(CLOSE).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+                  {Object.entries(RECORD).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+                </select>
+              </label>
+              <label className="block">
+                <span className="block text-xs font-bold text-gray-600 mb-1">Người ghi</span>
+                <input required value={actor} onChange={(e) => setActor(e.target.value)} placeholder="Ví dụ: Bộ phận quản trị" className="w-full p-2 text-xs rounded-md border border-gray-200 bg-white" />
+              </label>
               <label className="block">
                 <span className="block text-xs font-bold text-gray-600 mb-1">Nội dung ghi nhận</span>
-                <textarea required value={newLogDesc} onChange={(e) => setNewLogDesc(e.target.value)} placeholder="Ví dụ: Bổ sung biên bản nhận kho cho lô xoài BATCH-MANGO-20260615-001." className="w-full p-2 text-xs rounded-md border border-gray-200 bg-white" rows={3} />
+                <textarea required value={note} onChange={(e) => setNote(e.target.value)} placeholder="Ví dụ: Bổ sung biên bản nhận kho cho lô xoài BATCH-MANGO-20260615-001." className="w-full p-2 text-xs rounded-md border border-gray-200 bg-white" rows={3} />
               </label>
-              {activeProduct && nextStatus && (
+              {activeProduct && (
                 <p className="text-sm text-gray-700">
                   {activeProduct.integrityStatus === nextStatus
                     ? <>Trạng thái giữ nguyên: <strong>{STATUS[nextStatus].vi}</strong>.</>
@@ -292,7 +293,7 @@ export default function GovernanceConsole({
               )}
               <button type="submit" className="w-full bg-gray-800 hover:bg-gray-900 text-white font-bold text-xs py-2.5 rounded-md flex items-center justify-center gap-1" id="auditor-submit-btn">
                 <PlusCircle className="h-4 w-4" />
-                <span>Thêm nhật ký quản trị</span>
+                <span>{isOutcome(task) ? 'Đóng khiếu nại' : 'Thêm nhật ký'}</span>
               </button>
               <div role="status">
                 {resolved && (
@@ -326,7 +327,7 @@ export default function GovernanceConsole({
                   </div>
                   <div className="flex justify-between items-center text-xs text-gray-600">
                     <span>Điểm trách nhiệm: <strong className="text-gray-800">{sup.reputationScore}%</strong></span>
-                    <span>Khiếu nại: <strong className="text-gray-800">{sup.disputesCount}</strong></span>
+                    <span>Khiếu nại đang mở: <strong className="text-gray-800">{open.filter((c) => products.find((p) => p.id === c.productId)?.supplierId === sup.id).length}</strong></span>
                   </div>
                   <p className="text-xs text-gray-600 ">Bên chịu trách nhiệm: {displayResponsibleParty(sup.responsibleParty)}</p>
                 </div>

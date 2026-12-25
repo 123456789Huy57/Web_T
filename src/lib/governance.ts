@@ -1,35 +1,118 @@
-import type { AuditLog, IntegrityStatus, Product } from '../types';
+import type { AuditLog, AuditType, Complaint, ComplaintOutcome, IntegrityStatus, Product, ProductData } from '../types';
 
-/** Mỗi loại thao tác đưa sản phẩm về trạng thái nào. */
-export const NEXT_STATUS: Partial<Record<AuditLog['type'], IntegrityStatus>> = {
-  'Dispute Filed': 'Under Review',
-  'Correction Logged': 'Corrected',
-  'Evidence Updated': 'No changes',
+/** Loại nhật ký ghi lại khi đóng khiếu nại, theo kết quả. */
+const OUTCOME_LOG: Record<ComplaintOutcome, AuditType> = {
+  corrected: 'Correction Logged',
+  evidence_added: 'Evidence Updated',
+  not_upheld: 'Complaint Dismissed',
 };
 
-export type AuditInput = Pick<AuditLog, 'productId' | 'productName' | 'type' | 'description' | 'actor'>;
-
 export interface RecordState {
-  products: Product[];
+  products: ProductData[];
+  complaints: Complaint[];
+  /** Chỉ thêm, dòng mới đứng đầu. */
   logs: AuditLog[];
 }
 
-const pad = (n: number) => String(n).padStart(2, '0');
-const mockHash = () => Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
+export type Action =
+  | { type: 'file-complaint'; productId: string; stage?: string; text: string; actor: string }
+  | { type: 'resolve-complaint'; complaintId: string; outcome: ComplaintOutcome; note: string; actor: string }
+  /** Quản trị ghi một thay đổi của hồ sơ, không gắn với khiếu nại nào. */
+  | { type: 'log-record'; productId: string; kind: 'Correction Logged' | 'Evidence Updated'; note: string; actor: string }
+  /** Nhà cung cấp sửa giá, tồn kho. Không đụng tới trạng thái hồ sơ. */
+  | { type: 'update-commercial'; productId: string; supplierId: string; price: number; stock: number; note: string; actor: string }
+  | { type: 'publish-lot'; product: ProductData; note: string; actor: string };
 
-/** Ghi nhật ký và đổi trạng thái trong cùng một bước, để nhật ký luôn khớp với trạng thái đang hiện. */
-export function applyAudit({ products, logs }: RecordState, input: AuditInput, now = new Date()): RecordState {
-  const from = products.find((p) => p.id === input.productId)?.integrityStatus;
-  const to = NEXT_STATUS[input.type];
+type Records = Pick<RecordState, 'complaints' | 'logs'>;
+
+/**
+ * Trạng thái hồ sơ được suy ra, không ai đặt trực tiếp.
+ * Còn khiếu nại mở thì "Đang rà soát". Không thì xem hồ sơ đã từng được sửa chưa.
+ */
+export function recordStatus(productId: string, { complaints, logs }: Records): IntegrityStatus {
+  if (complaints.some((c) => c.productId === productId && c.state === 'open')) return 'Under Review';
+  if (logs.some((l) => l.productId === productId && l.type === 'Correction Logged')) return 'Corrected';
+  return 'No changes';
+}
+
+export const withStatus = (state: RecordState): Product[] =>
+  state.products.map((p) => ({ ...p, integrityStatus: recordStatus(p.id, state) }));
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const day = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const mockHash = () => Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
+const vnd = (n: number) => `${n.toLocaleString('vi-VN')}đ`;
+
+/** Nhật ký tạo trong phiên có mã "log-", nhật ký mẫu thì không. */
+export const isSessionLog = (log: AuditLog) => log.id.startsWith('log-');
+
+/** Mọi thay đổi đi qua đây, nên nhật ký luôn khớp với trạng thái đang hiện. Thao tác không hợp lệ trả lại đúng state cũ. */
+export function applyAction(state: RecordState, action: Action, now = new Date()): RecordState {
+  const productId = action.type === 'resolve-complaint'
+    ? state.complaints.find((c) => c.id === action.complaintId)?.productId
+    : action.type === 'publish-lot' ? action.product.id : action.productId;
+  const product = action.type === 'publish-lot' ? action.product : state.products.find((p) => p.id === productId);
+  const text = (action.type === 'file-complaint' ? action.text : action.note).trim();
+  if (!product || !text) return state;
+
+  let { products, complaints } = state;
+  let type: AuditType;
+  let description = text;
+  let complaintId: string | undefined;
+
+  switch (action.type) {
+    case 'file-complaint':
+      type = 'Dispute Filed';
+      complaintId = `kn-${complaints.length + 1}`;
+      description = action.stage ? `${action.stage}: ${text}` : text;
+      complaints = [{ id: complaintId, productId: product.id, stage: action.stage, text, filedBy: action.actor, filedAt: day(now), state: 'open' }, ...complaints];
+      break;
+    case 'resolve-complaint': {
+      const target = complaints.find((c) => c.id === action.complaintId);
+      if (target?.state !== 'open') return state;
+      type = OUTCOME_LOG[action.outcome];
+      complaintId = target.id;
+      complaints = complaints.map((c) => (c.id === target.id
+        ? { ...c, state: 'resolved', outcome: action.outcome, note: text, resolvedBy: action.actor, resolvedAt: day(now) }
+        : c));
+      break;
+    }
+    case 'log-record':
+      type = action.kind;
+      break;
+    case 'update-commercial': {
+      if (product.supplierId !== action.supplierId || !(action.price > 0) || !(action.stock >= 0)) return state;
+      const changes = [
+        product.price !== action.price && `Đơn giá từ ${vnd(product.price)} thành ${vnd(action.price)}`,
+        product.stock !== action.stock && `Tồn kho từ ${product.stock} thành ${action.stock}`,
+      ].filter(Boolean);
+      if (!changes.length) return state;
+      type = 'Commercial Updated';
+      description = `${changes.join('. ')}. Lý do: ${text}`;
+      products = products.map((p) => (p.id === product.id ? { ...p, price: action.price, stock: action.stock } : p));
+      break;
+    }
+    case 'publish-lot':
+      if (products.some((p) => p.id === product.id)) return state;
+      type = 'Claim Created';
+      products = [action.product, ...products];
+      break;
+  }
+
+  const from = recordStatus(product.id, state);
   const log: AuditLog = {
-    ...input,
-    id: `log-${now.getTime()}`,
-    date: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`,
+    id: `log-${state.logs.length + 1}`,
+    productId: product.id,
+    productName: product.name,
+    date: day(now),
+    type,
+    description,
+    actor: action.actor,
     hash: mockHash(),
-    change: from && to && from !== to ? { from, to } : undefined,
+    complaintId,
   };
-  return {
-    logs: [log, ...logs],
-    products: to ? products.map((p) => (p.id === input.productId ? { ...p, integrityStatus: to } : p)) : products,
-  };
+  const logs = [log, ...state.logs];
+  const to = recordStatus(product.id, { complaints, logs });
+  if (from !== to) log.change = { from, to };
+  return { products, complaints, logs };
 }

@@ -1,25 +1,32 @@
 import React, { useState } from 'react';
-import { History, Lock, UploadCloud } from 'lucide-react';
-import { Product, Claim, AuditLog } from '../types';
+import { History, UploadCloud } from 'lucide-react';
+import { Product, ProductData, Claim, AuditLog, AuditType } from '../types';
+import { SUPPLIERS } from '../data';
+import { Action } from '../lib/governance';
 import { Language } from '../lib/translation';
 import { productName, productUnit } from '../lib/productCopy';
 import MarketImage from './MarketImage';
+import StatusBadge from './StatusBadge';
 
 interface SupplierConsoleProps {
   products: Product[];
-  onAddProduct: (product: Product) => void;
-  onUpdateProduct: (product: Product) => void;
-  auditLogs: AuditLog[];
-  onAddAuditLog: (log: AuditLog) => void;
+  logs: AuditLog[];
+  /** Trả về false khi không có gì thay đổi. */
+  onAct: (action: Action) => boolean;
   language?: Language;
 }
 
-const eventLabel: Record<AuditLog['type'], string> = {
+/** Bản chạy thử chỉ có một vai nhà cung cấp. Người này chỉ thấy và sửa được lô của mình. */
+const ME = SUPPLIERS.s1;
+const ACTOR = 'Quản lý lô, Green Farm';
+
+const eventLabel: Record<AuditType, string> = {
   'Claim Created': 'Đã tạo tuyên bố',
   'Evidence Updated': 'Đã cập nhật bằng chứng',
   'Dispute Filed': 'Có khiếu nại',
   'Correction Logged': 'Đã ghi nhận chỉnh sửa',
-  'Status Changed': 'Đã đổi trạng thái',
+  'Complaint Dismissed': 'Khiếu nại không đúng',
+  'Commercial Updated': 'Đã sửa giá hoặc tồn kho',
 };
 
 const localFallbackName: Record<string, string> = {
@@ -43,13 +50,13 @@ function displayProductName(product: Product) {
 
 export default function SupplierConsole({
   products,
-  onAddProduct,
-  onUpdateProduct,
-  auditLogs,
-  onAddAuditLog,
+  logs,
+  onAct,
   language = 'vi',
 }: SupplierConsoleProps) {
   const isVi = language === 'vi';
+  const mine = products.filter((p) => p.supplierId === ME.id);
+  const myLogs = logs.filter((log) => mine.some((p) => p.id === log.productId));
   const [activeSubTab, setActiveSubTab] = useState<'create' | 'manage' | 'ledger'>('manage');
   const [newName, setNewName] = useState('');
   const [newPrice, setNewPrice] = useState(45000);
@@ -71,28 +78,7 @@ export default function SupplierConsole({
   const [editPrice, setEditPrice] = useState(0);
   const [editStock, setEditStock] = useState(0);
   const [correctionReason, setCorrectionReason] = useState('');
-  const [isSavingCorrection, setIsSavingCorrection] = useState(false);
-
-  const supplierCards = [
-    {
-      name: 'Green Farm',
-      location: 'Cao Lãnh, Đồng Tháp',
-      role: 'Nhà cung cấp thí điểm cho xoài Cát Chu, có hồ sơ bằng chứng theo từng lô.',
-      count: products.filter((p) => p.supplierName === 'Green Farm').length,
-    },
-    {
-      name: 'Highland Fresh',
-      location: 'Đà Lạt, Lâm Đồng',
-      role: 'Nhóm dâu, nấm và nông sản khí hậu mát, phù hợp cho đơn hàng tươi hằng ngày.',
-      count: products.filter((p) => p.supplierName === 'Highland Fresh').length,
-    },
-    {
-      name: 'Mekong Farm',
-      location: 'Bến Tre, Đồng bằng sông Cửu Long',
-      role: 'Nhóm dừa, trứng và các lô đang cần rà soát hồ sơ minh bạch hơn.',
-      count: products.filter((p) => p.supplierName === 'Mekong Farm').length,
-    },
-  ];
+  const [message, setMessage] = useState('');
 
   const handleCreateProduct = (e: React.FormEvent) => {
     e.preventDefault();
@@ -114,8 +100,8 @@ export default function SupplierConsole({
       limitations: claimLimitations,
     };
 
-    const newProductObj: Product = {
-      id: `p_mock_${Date.now().toString().slice(-4)}`,
+    const newProductObj: ProductData = {
+      id: `p_mock_${Date.now()}`,
       name: newName,
       price: newPrice,
       unit: newUnit,
@@ -123,12 +109,11 @@ export default function SupplierConsole({
       stock: newStock,
       rating: 5,
       reviewCount: 0,
-      supplierId: 's1',
-      supplierName: 'Green Farm',
+      supplierId: ME.id,
+      supplierName: ME.name,
       image: 'https://images.unsplash.com/photo-1619546813926-a78fa6372cd2?auto=format&fit=crop&w=600&q=80',
       description: newDescription || 'Nông sản địa phương được đăng từ khu nhà cung cấp, có hồ sơ theo lô.',
       evidenceCoverage: evidenceLevel <= 2 ? 'Highest' : evidenceLevel === 3 ? 'Medium' : 'Basic',
-      integrityStatus: 'No changes',
       originProvince: newProvince,
       isOrganic: newIsOrganic,
       hasPromo: false,
@@ -138,23 +123,18 @@ export default function SupplierConsole({
       relatedProductIds: [],
     };
 
-    onAddProduct(newProductObj);
-    onAddAuditLog({
-      id: `log_mock_${Date.now().toString().slice(-4)}`,
-      productId: newProductObj.id,
-      productName: newProductObj.name,
-      date: new Date().toISOString().split('T')[0],
-      type: 'Claim Created',
-      description: `Đăng lô hàng ${newProductObj.name} kèm tuyên bố: ${claimTitle}.`,
-      actor: 'Green Farm Admin',
-      hash: `sha256_${Math.random().toString(36).slice(2, 18)}${Math.random().toString(36).slice(2, 18)}`,
+    onAct({
+      type: 'publish-lot',
+      product: newProductObj,
+      note: `Đăng lô hàng ${newProductObj.name} kèm tuyên bố: ${claimTitle}.`,
+      actor: ACTOR,
     });
 
     setNewName('');
     setNewDescription('');
     setNewIsOrganic(false);
     setActiveSubTab('manage');
-    window.alert(isVi ? 'Đã đăng lô hàng và tạo bản ghi hồ sơ.' : 'Batch published and record prepared.');
+    setMessage(isVi ? 'Đã đăng lô hàng và ghi vào nhật ký.' : 'Batch published and logged.');
   };
 
   const handleStartCorrection = (prod: Product) => {
@@ -162,59 +142,22 @@ export default function SupplierConsole({
     setEditPrice(prod.price);
     setEditStock(prod.stock);
     setCorrectionReason('');
+    setMessage('');
   };
 
   const handleSaveCorrection = (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingProduct || !correctionReason.trim()) return;
-    setIsSavingCorrection(true);
-
-    setTimeout(() => {
-      const updatedHistory = editingProduct.correctionHistory ? [...editingProduct.correctionHistory] : [];
-      if (editingProduct.price !== editPrice) {
-        updatedHistory.push({
-          field: 'Đơn giá',
-          old: `${editingProduct.price.toLocaleString('vi-VN')}đ`,
-          new: `${editPrice.toLocaleString('vi-VN')}đ`,
-          reason: correctionReason,
-          date: new Date().toLocaleDateString('vi-VN'),
-          actor: 'Green Farm Admin',
-        });
-      }
-      if (editingProduct.stock !== editStock) {
-        updatedHistory.push({
-          field: 'Tồn kho lô hàng',
-          old: `${editingProduct.stock} ${editingProduct.unit}`,
-          new: `${editStock} ${editingProduct.unit}`,
-          reason: correctionReason,
-          date: new Date().toLocaleDateString('vi-VN'),
-          actor: 'Green Farm Admin',
-        });
-      }
-
-      const updatedProductObj: Product = {
-        ...editingProduct,
-        price: editPrice,
-        stock: editStock,
-        integrityStatus: 'Corrected',
-        correctionHistory: updatedHistory,
-      };
-
-      onUpdateProduct(updatedProductObj);
-      onAddAuditLog({
-        id: `log_corr_${Date.now().toString().slice(-4)}`,
-        productId: editingProduct.id,
-        productName: editingProduct.name,
-        date: new Date().toISOString().split('T')[0],
-        type: 'Correction Logged',
-        description: `Đã ghi nhận chỉnh sửa cho ${editingProduct.name}: ${correctionReason}`,
-        actor: 'Green Farm Admin',
-        hash: `sha256_${Math.random().toString(36).slice(2, 18)}${Math.random().toString(36).slice(2, 18)}`,
-      });
-      setIsSavingCorrection(false);
-      setEditingProduct(null);
-      window.alert(isVi ? 'Đã ghi nhận chỉnh sửa. Lịch sử cũ vẫn được giữ lại.' : 'Correction logged.');
-    }, 600);
+    const saved = onAct({
+      type: 'update-commercial', productId: editingProduct.id, supplierId: ME.id,
+      price: editPrice, stock: editStock, note: correctionReason, actor: ACTOR,
+    });
+    if (!saved) {
+      setMessage(isVi ? 'Chưa lưu: giá và tồn kho chưa đổi, hoặc số nhập không hợp lệ.' : 'Not saved: price and stock are unchanged or not valid.');
+      return;
+    }
+    setEditingProduct(null);
+    setMessage(isVi ? 'Đã lưu. Giá trị cũ và lý do nằm trong nhật ký, người mua xem được trên hồ sơ lô.' : 'Saved. The old value and the reason are in the log.');
   };
 
   return (
@@ -252,21 +195,11 @@ export default function SupplierConsole({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-          {supplierCards.map((supplier) => (
-            <div key={supplier.name} className="bg-white border border-gray-200 p-4 shadow-xs">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <h3 className="font-black text-gray-950">{supplier.name}</h3>
-                  <p className="text-xs font-semibold text-gray-600 mt-0.5">{supplier.location}</p>
-                </div>
-                <span className="bg-emerald-50 text-[#064E3B] border border-emerald-100 text-xs font-black px-2 py-1">
-                  {supplier.count} mặt hàng
-                </span>
-              </div>
-              <p className="text-xs text-gray-600 leading-relaxed mt-3">{supplier.role}</p>
-            </div>
-          ))}
+        <p className="mb-6 text-sm text-gray-700">
+          Bạn đang xem với vai <strong>{ME.name}</strong>, {ME.location}. Khiếu nại do quản trị đóng, sửa giá hay tồn kho không làm đổi trạng thái hồ sơ.
+        </p>
+        <div role="status">
+          {message && <p key={message} className="animate-rise mb-6 border border-emerald-200 bg-emerald-50 p-3 text-sm font-bold text-emerald-900">{message}</p>}
         </div>
 
         {activeSubTab === 'manage' && (
@@ -275,7 +208,7 @@ export default function SupplierConsole({
               <form onSubmit={handleSaveCorrection} className="bg-white border-2 border-amber-500 rounded-lg p-6 sm:p-8 space-y-6 max-w-2xl mx-auto shadow-md">
                 <div className="border-b border-gray-100 pb-4">
                   <span className="bg-amber-100 text-amber-900 text-xs font-black px-2.5 py-1 rounded">Ghi nhận chỉnh sửa</span>
-                  <h3 className="text-lg font-black text-gray-900 mt-2">Chỉnh sửa lô đã công bố: {editingProduct.name}</h3>
+                  <h3 className="text-lg font-black text-gray-900 mt-2">Sửa giá và tồn kho: {displayProductName(editingProduct)}</h3>
                   <p className="text-xs text-gray-600 mt-1">Mọi thay đổi sau khi công bố đều được lưu vào lịch sử để người mua đối chiếu.</p>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-semibold text-gray-700">
@@ -293,36 +226,26 @@ export default function SupplierConsole({
                   </label>
                 </div>
                 <div className="flex gap-3 justify-end pt-4 border-t border-gray-100">
-                  <button type="button" onClick={() => setEditingProduct(null)} className="px-4 py-2.5 border border-gray-200 hover:bg-gray-50 text-gray-600 rounded-md text-xs font-black ">Hủy</button>
-                  <button type="submit" disabled={isSavingCorrection} className="px-5 py-2.5 bg-amber-700 hover:bg-amber-800 text-white rounded-md text-xs font-black ">
-                    {isSavingCorrection ? 'Đang ghi nhận...' : 'Lưu vào lịch sử'}
-                  </button>
+                  <button type="button" onClick={() => { setEditingProduct(null); setMessage(''); }} className="px-4 py-2.5 border border-gray-200 hover:bg-gray-50 text-gray-600 rounded-md text-xs font-black ">Hủy</button>
+                  <button type="submit" className="px-5 py-2.5 bg-amber-700 hover:bg-amber-800 text-white rounded-md text-xs font-black ">Lưu và ghi nhật ký</button>
                 </div>
               </form>
             ) : (
               <div className="bg-white border border-gray-200 rounded-lg p-6 shadow-sm">
-                <div className="flex items-center justify-between pb-4 border-b border-gray-100 mb-6">
-                  <h3 className="text-sm font-black text-gray-900 ">Lô hàng của nhà cung cấp ({products.length})</h3>
-                  <span className="text-xs text-[#15803D] font-bold">Đã kết nối máy chủ</span>
-                </div>
+                <h2 className="mb-6 border-b border-gray-100 pb-4 text-sm font-black text-gray-900">Lô hàng của {ME.name} ({mine.length})</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {products.map((prod) => (
+                  {mine.map((prod) => (
                     <div key={prod.id} className="border border-gray-200 rounded-lg p-4 flex gap-4 bg-gray-50/50">
                       <MarketImage src={prod.image} alt={displayProductName(prod)} fallbackLabel="SP" className="h-16 w-16 rounded-md object-cover shrink-0 border" tone="produce" />
                       <div className="flex-1 min-w-0 space-y-1">
-                        <span className="text-xs font-bold text-[#064E3B] bg-emerald-100 px-2 py-0.5 rounded ">
-                          {prod.integrityStatus === 'Corrected' ? 'Đã có chỉnh sửa' : 'Hồ sơ đang niêm phong'}
-                        </span>
-                        <h4 className="font-bold text-sm text-gray-950 truncate leading-tight mt-1">{displayProductName(prod)}</h4>
-                        <p className="text-xs text-gray-600">Tồn kho: {prod.stock} {productUnit(prod, 'vi')} · Giá: {prod.price.toLocaleString('vi-VN')}đ</p>
+                        <StatusBadge status={prod.integrityStatus} />
+                        <h3 className="font-bold text-sm text-gray-950 truncate leading-tight mt-1">{displayProductName(prod)}</h3>
+                        <p className="text-xs text-gray-600">Tồn kho: {prod.stock} {productUnit(prod, 'vi')}. Giá: {prod.price.toLocaleString('vi-VN')}đ</p>
                         <div className="flex gap-2 pt-2">
                           <button type="button" onClick={() => handleStartCorrection(prod)} className="bg-amber-700 hover:bg-amber-800 text-white font-black text-xs px-3 py-1.5 rounded-md flex items-center gap-1">
                             <History className="h-3 w-3" />
-                            Gửi chỉnh sửa
+                            Sửa giá, tồn kho
                           </button>
-                          <span className="text-xs text-gray-600 flex items-center gap-1">
-                            <Lock className="h-3 w-3" /> Đã niêm phong
-                          </span>
                         </div>
                       </div>
                     </div>
@@ -381,7 +304,7 @@ export default function SupplierConsole({
               <p className="text-xs text-gray-600 mt-1 leading-relaxed">Nhật ký này mô phỏng dấu vân tay hồ sơ cho việc đăng lô, cập nhật bằng chứng và chỉnh sửa sau công bố.</p>
             </div>
             <div className="space-y-4 text-xs">
-              {auditLogs.map((log) => (
+              {myLogs.map((log) => (
                 <div key={log.id} className="p-4 rounded-lg border border-gray-100 bg-gray-50/60 flex flex-col sm:flex-row justify-between gap-4 items-start sm:items-center">
                   <div className="space-y-1.5 min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
@@ -392,7 +315,6 @@ export default function SupplierConsole({
                     <p className="font-bold text-gray-900">{log.description}</p>
                     <p className="text-xs text-gray-600 truncate font-semibold" title={log.hash}>Dấu vân tay hồ sơ: {log.hash}</p>
                   </div>
-                  <span className="text-xs font-black text-[#15803D] shrink-0 bg-white border px-3 py-1 rounded-md">Hồ sơ đã neo</span>
                 </div>
               ))}
             </div>

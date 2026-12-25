@@ -14,9 +14,10 @@ Nhãn "sạch" hay "an toàn" trên sàn không cho người mua biết dựa v�
 
 - Mỗi tuyên bố phải có bằng chứng, giới hạn của bằng chứng và bên chịu trách nhiệm.
 - Bằng chứng có 4 cấp: chứng nhận hoặc kiểm nghiệm độc lập (1), mẫu đất nước (2), ảnh có vị trí (3), nhà cung cấp tự khai (4).
-- Khi sửa giá hoặc tồn kho sau khi đăng, nhà cung cấp phải ghi lý do. Giá trị cũ vẫn nằm trong lịch sử.
-- Khi có khiếu nại, sản phẩm chuyển sang trạng thái "Đang rà soát" và nhật ký ghi thêm một dòng.
-- Quản trị ghi nhận chỉnh sửa thì trạng thái thành "Có hiệu chỉnh". Người mua thấy cả khiếu nại và kết quả ngay trên hồ sơ lô.
+- Trạng thái hồ sơ được suy ra từ khiếu nại và nhật ký, không ai đặt tay được. Còn khiếu nại mở thì là "Đang rà soát". Hết khiếu nại mà hồ sơ từng được sửa thì là "Có hiệu chỉnh".
+- Chỉ quản trị đóng được khiếu nại, phải chọn kết quả và ghi lý do: hồ sơ đã sửa, đã bổ sung bằng chứng, hoặc khiếu nại không đúng. Có hai khiếu nại thì đóng từng cái.
+- Nhà cung cấp chỉ sửa được giá và tồn kho của lô mình, phải ghi lý do. Giá trị cũ nằm trong nhật ký. Việc này không đổi trạng thái hồ sơ.
+- Nhật ký chỉ thêm, không sửa hay xóa dòng cũ. Người mua thấy khiếu nại, kết quả và lần sửa giá ngay trên hồ sơ lô.
 
 ## Xem thử trong 3 bước
 
@@ -31,8 +32,8 @@ Trang chủ có sẵn ba nút theo thứ tự này:
 | Vai trò | Làm được gì |
 |---|---|
 | Người mua | Lọc theo cấp bằng chứng và trạng thái hồ sơ, xem hồ sơ lô, quét QR, đặt hàng, báo cáo nghi vấn |
-| Nhà cung cấp | Đăng lô kèm tuyên bố và bằng chứng, sửa có lưu lịch sử |
-| Quản trị | Xem nhật ký, ghi nhận khiếu nại và chỉnh sửa, xem điểm trách nhiệm của nhà cung cấp |
+| Nhà cung cấp (vai Green Farm) | Đăng lô kèm tuyên bố và bằng chứng, sửa giá và tồn kho của lô mình có ghi lý do |
+| Quản trị | Xem nhật ký, đóng khiếu nại theo kết quả, ghi nhận chỉnh sửa, xem điểm trách nhiệm của nhà cung cấp |
 
 ![Bảng quản trị và khiếu nại](docs/images/quan-tri-khieu-nai.jpg)
 
@@ -68,6 +69,10 @@ Bổ sung sau khi nộp bài, có AI viết code.
 - Điện thoại: hồ sơ lô thu gọn từng bước, chiều dài trang giảm từ khoảng 8.100 còn 3.400 px; trang chủ từ khoảng 15.800 còn 9.200 px.
 - Ảnh chậm hoặc hỏng thì hiện biểu tượng theo nhóm hàng, không còn ô trắng.
 - Tách mã theo trang, font nằm trong web. Đo trên màn hình 390 px với mạng giả lập 1,6 Mbps, trung vị 5 lần, ảnh bị chặn: JS lần đầu từ 124 còn 102 KB, thời gian hiện nội dung chính của trang chủ từ khoảng 2,1 còn 1,4 giây.
+
+### Khiếu nại có vòng đời riêng
+
+Trước đó một trường trạng thái gánh cả hồ sơ lẫn khiếu nại. Nhà cung cấp chỉ cần sửa giá là khiếu nại đang mở của người mua chuyển thành "đã có kết quả", dù chưa ai xử lý. Giờ khiếu nại là dữ liệu riêng, có 13 test cho các quy tắc, gồm trường hợp trên. Phần này có AI viết code.
 
 ## Giới hạn
 

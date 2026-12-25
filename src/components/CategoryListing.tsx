@@ -248,7 +248,7 @@ export default function CategoryListing({
             </div>
           </aside>
 
-          <main className="flex-1 space-y-6">
+          <div className="flex-1 space-y-6">
             <div className="bg-white border border-gray-200 rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <p className="text-xs text-gray-600 font-bold">
                 {isVi ? 'Đang hiển thị' : 'Showing'} <span className="text-[#064E3B] font-black">{filteredProducts.length}</span> {isVi ? 'sản phẩm phù hợp bộ lọc bằng chứng' : 'items matching filters'}
@@ -297,7 +297,7 @@ export default function CategoryListing({
                 </button>
               </div>
             )}
-          </main>
+          </div>
         </div>
       </div>
     </div>

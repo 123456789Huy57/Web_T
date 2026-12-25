@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { AlertCircle, ArrowLeft, CheckCircle2, ChevronDown, ClipboardList, Database, FileText, Flag, MapPin, Truck, type LucideIcon } from 'lucide-react';
-import { AuditLog, Product } from '../types';
+import { AuditLog, AuditType, Complaint, ComplaintOutcome, Product } from '../types';
+import { isSessionLog } from '../lib/governance';
 import { Language } from '../lib/translation';
 import MarketImage from './MarketImage';
 import StatusBadge, { STATUS } from './StatusBadge';
@@ -9,6 +10,7 @@ interface EvidenceDetailModalProps {
   product: Product;
   /** Nhật ký của riêng sản phẩm này, mới nhất đứng trước. */
   logs: AuditLog[];
+  complaints: Complaint[];
   onReport: () => void;
   onOpenGovernance: () => void;
   onBack: () => void;
@@ -32,14 +34,19 @@ type EvidenceStage = {
   tone: 'green' | 'amber';
 };
 
-const EVENT: Partial<Record<AuditLog['type'], { vi: string; en: string }>> = {
-  'Dispute Filed': { vi: 'Đã gửi khiếu nại', en: 'Complaint filed' },
+const EVENT: Partial<Record<AuditType, { vi: string; en: string }>> = {
   'Correction Logged': { vi: 'Đã ghi nhận chỉnh sửa', en: 'Correction logged' },
   'Evidence Updated': { vi: 'Đã cập nhật bằng chứng', en: 'Evidence updated' },
+  'Commercial Updated': { vi: 'Nhà cung cấp sửa giá hoặc tồn kho', en: 'Supplier changed price or stock' },
+};
+const OUTCOME: Record<ComplaintOutcome, { vi: string; en: string }> = {
+  corrected: { vi: 'Hồ sơ đã được sửa', en: 'The record was corrected' },
+  evidence_added: { vi: 'Đã bổ sung bằng chứng', en: 'Evidence was added' },
+  not_upheld: { vi: 'Khiếu nại không đúng, hồ sơ giữ nguyên', en: 'Not upheld, the record is unchanged' },
 };
 const STAGE_KEYS = ['registration', 'harvest', 'inspection', 'transportation', 'delivery'];
 
-export default function EvidenceDetailModal({ product, logs, onReport, onOpenGovernance, onBack, language = 'vi' }: EvidenceDetailModalProps) {
+export default function EvidenceDetailModal({ product, logs, complaints, onReport, onOpenGovernance, onBack, language = 'vi' }: EvidenceDetailModalProps) {
   const [isTechOpen, setIsTechOpen] = useState(false);
   const isVi = language === 'vi';
   const isDemoProduct = product.id === 'p1';
@@ -54,8 +61,7 @@ export default function EvidenceDetailModal({ product, logs, onReport, onOpenGov
     }));
   };
   // Chỉ kể những việc xảy ra trong phiên xem này: nhật ký mẫu ban đầu nằm ở trang quản trị.
-  const sessionLogs = logs.filter((log) => log.id.startsWith('log-'));
-  const latest = sessionLogs[0];
+  const otherChanges = logs.filter((log) => isSessionLog(log) && !log.complaintId);
 
   const stages: EvidenceStage[] = [
     {
@@ -143,11 +149,11 @@ export default function EvidenceDetailModal({ product, logs, onReport, onOpenGov
   const statusText = isVi ? {
     'No changes': 'Chưa có khiếu nại nào đang mở.',
     'Under Review': 'Có khiếu nại đang mở. Quản trị cần đối chiếu tuyên bố với bằng chứng.',
-    Corrected: 'Khiếu nại đã có kết quả, xem ghi nhận bên dưới.',
+    Corrected: 'Hồ sơ từng được sửa. Không còn khiếu nại đang mở.',
   } : {
     'No changes': 'No open complaint.',
     'Under Review': 'A complaint is open. An admin needs to check the claim against the evidence.',
-    Corrected: 'The complaint was resolved. See the log below.',
+    Corrected: 'This record was corrected before. No open complaint.',
   };
 
   const summary = [
@@ -156,7 +162,7 @@ export default function EvidenceDetailModal({ product, logs, onReport, onOpenGov
     [isVi ? 'Nhà cung cấp' : 'Supplier', 'Green Farm'],
     [isVi ? 'Ngày thu hoạch khai báo' : 'Harvest date claim', '15/06/2026'],
     [isVi ? 'Xuất xứ khai báo' : 'Origin claim', 'Đồng Tháp Farm Area A'],
-    [isVi ? 'Giá bán' : 'Price', '69.000đ/kg'],
+    [isVi ? 'Giá bán' : 'Price', `${product.price.toLocaleString('vi-VN')}đ/${product.unit}`],
   ];
 
   const detailLabels = [
@@ -222,19 +228,39 @@ export default function EvidenceDetailModal({ product, logs, onReport, onOpenGov
                   </button>
                 )}
               </div>
-              {latest && (
-                <ol className="mt-4 space-y-3 border-t border-slate-200 pt-4">
-                  {sessionLogs.map((log) => (
-                    <li key={log.id} className="animate-rise border-l-2 border-slate-300 pl-3 text-sm">
-                      <p className="font-bold text-slate-900">
-                        {EVENT[log.type]?.[language] ?? log.type}
-                        {log.change && <span className="font-medium text-slate-600">{isVi ? `, trạng thái chuyển thành “${STATUS[log.change.to].vi}”` : `, status set to “${STATUS[log.change.to].en}”`}</span>}
-                      </p>
-                      <p className="mt-0.5 break-words text-slate-700">{log.description}</p>
-                      <p className="mt-0.5 text-slate-600">{log.actor}, {log.date}</p>
-                    </li>
-                  ))}
-                </ol>
+              {complaints.length > 0 && (
+                <div className="mt-4 border-t border-slate-200 pt-4">
+                  <h3 className="text-sm font-bold text-slate-900">{isVi ? 'Khiếu nại' : 'Complaints'}</h3>
+                  <ol className="mt-2 space-y-3">
+                    {complaints.map((c) => (
+                      <li key={c.id} className="animate-rise border-l-2 border-rose-300 pl-3 text-sm">
+                        <p className="break-words text-slate-900">{c.stage ? `${c.stage}: ${c.text}` : c.text}</p>
+                        <p className="mt-0.5 text-slate-600">{c.filedBy}, {c.filedAt}</p>
+                        {c.outcome ? (
+                          <div key="done" className="animate-status mt-1.5">
+                            <p className="font-bold text-slate-900">{isVi ? 'Kết quả' : 'Outcome'}: {OUTCOME[c.outcome][language]}</p>
+                            <p className="break-words text-slate-700">{c.note}</p>
+                            <p className="text-slate-600">{c.resolvedBy}, {c.resolvedAt}</p>
+                          </div>
+                        ) : <p className="mt-1.5 font-bold text-rose-800">{isVi ? 'Đang mở, chưa có kết quả' : 'Open, no outcome yet'}</p>}
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              )}
+              {otherChanges.length > 0 && (
+                <div className="mt-4 border-t border-slate-200 pt-4">
+                  <h3 className="text-sm font-bold text-slate-900">{isVi ? 'Thay đổi khác' : 'Other changes'}</h3>
+                  <ol className="mt-2 space-y-3">
+                    {otherChanges.map((log) => (
+                      <li key={log.id} className="animate-rise border-l-2 border-slate-300 pl-3 text-sm">
+                        <p className="font-bold text-slate-900">{EVENT[log.type]?.[language] ?? log.type}</p>
+                        <p className="mt-0.5 break-words text-slate-700">{log.description}</p>
+                        <p className="mt-0.5 text-slate-600">{log.actor}, {log.date}</p>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
               )}
             </section>
 

@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useState, useEffect } from 'react';
+import React, { lazy, Suspense, useState, useEffect, useMemo } from 'react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import CategoryGrid from './components/CategoryGrid';
@@ -14,12 +14,12 @@ import EvidenceDetailModal from './components/EvidenceDetailModal';
 import GuideSteps, { GuideDone } from './components/GuideSteps';
 import ReportDialog, { Report } from './components/ReportDialog';
 
-import { Product, CartItem, AuditLog } from './types';
-import { PRODUCTS, INITIAL_AUDIT_LOGS } from './data';
+import { Product, CartItem } from './types';
+import { PRODUCTS, INITIAL_AUDIT_LOGS, INITIAL_COMPLAINTS } from './data';
 import { ShieldCheck, Filter, X } from 'lucide-react';
 import { Language } from './lib/translation';
 import { productDescription, productName } from './lib/productCopy';
-import { applyAudit, AuditInput } from './lib/governance';
+import { Action, applyAction, RecordState, withStatus } from './lib/governance';
 
 // Trang chủ và hồ sơ lô (đích của mã QR) tải trước, các màn khác tải khi mở. ProjectEvaluation kéo theo Recharts nên nặng nhất.
 const loadProduct = () => import('./components/ProductDetailPage');
@@ -62,9 +62,13 @@ interface OrderHistoryItem {
   status: 'Delivered' | 'In Transit' | 'Preparing';
 }
 
+const START: RecordState = { products: PRODUCTS, complaints: INITIAL_COMPLAINTS, logs: INITIAL_AUDIT_LOGS };
+const START_PRODUCTS = withStatus(START);
+const startProduct = (id: string) => START_PRODUCTS.find((p) => p.id === id) ?? START_PRODUCTS[0];
+
 export default function App() {
-  const [products, setProducts] = useState<Product[]>(PRODUCTS);
-  const [auditLogs, setAuditLogs] = useState<AuditLog[]>(INITIAL_AUDIT_LOGS);
+  const [records, setRecords] = useState<RecordState>(START);
+  const products = useMemo(() => withStatus(records), [records]);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -101,8 +105,7 @@ export default function App() {
         hash === `#${BATCH_PATH}` ||
         hash === '#traceability/BATCH-MANGO-20260615-001'
       ) {
-        const target = PRODUCTS.find(p => p.id === 'p1');
-        if (target) setCurrentView({ type: 'evidence-detail', product: target });
+        setCurrentView({ type: 'evidence-detail', product: startProduct('p1') });
       } else if (hash === '#governance' || hash === '#/governance') {
         setCurrentView({ type: 'governance' });
       } else {
@@ -151,8 +154,8 @@ export default function App() {
     {
       id: 'GC-ORD-2026-8941',
       items: [
-        { product: PRODUCTS.find(p => p.id === 'p1') || PRODUCTS[0], quantity: 2 },
-        { product: PRODUCTS.find(p => p.id === 'p3') || PRODUCTS[2], quantity: 1 }
+        { product: startProduct('p1'), quantity: 2 },
+        { product: startProduct('p3'), quantity: 1 }
       ],
       subtotal: 135000,
       total: 175800,
@@ -204,24 +207,19 @@ export default function App() {
     setCart([]);
   };
 
-  const handleAddAuditLog = (input: AuditInput) => {
-    const wasOpen = products.find((p) => p.id === input.productId)?.integrityStatus === 'Under Review';
-    const next = applyAudit({ products, logs: auditLogs }, input);
-    setProducts(next.products);
-    setAuditLogs(next.logs);
-    if (wasOpen && input.type !== 'Dispute Filed') setGuide((g) => ({ ...g, resolve: true }));
+  /** Trả về false khi thao tác không hợp lệ hoặc không thay đổi gì, lúc đó nhật ký cũng không có dòng mới. */
+  const act = (action: Action) => {
+    const next = applyAction(records, action);
+    if (next === records) return false;
+    setRecords(next);
+    if (action.type === 'resolve-complaint') setGuide((g) => ({ ...g, resolve: true }));
+    return true;
   };
 
   const handleReport = ({ productId, stage, text }: Report) => {
     const target = products.find((p) => p.id === productId);
     if (!target) return;
-    handleAddAuditLog({
-      productId,
-      productName: target.name,
-      type: 'Dispute Filed',
-      description: `${stage}: ${text}`,
-      actor: 'Người mua (bản chạy thử)',
-    });
+    act({ type: 'file-complaint', productId, stage, text, actor: 'Người mua (bản chạy thử)' });
     setGuide((g) => ({ ...g, report: true }));
     setReportFor(null);
     // Mở hồ sơ để người gửi thấy trạng thái vừa đổi. Sản phẩm chưa có hồ sơ chi tiết thì mở trang sản phẩm.
@@ -276,10 +274,10 @@ export default function App() {
       />
 
       {/* CORE ROUTING ENGINE */}
-      <div className="flex-1">
+      <main className="flex-1">
         <Suspense fallback={<div className="min-h-screen" role="status" aria-label={language === 'vi' ? 'Đang mở trang' : 'Loading'} />}>
         {currentView.type === 'homepage' && (
-          <main className="flex-1">
+          <div className="flex-1">
             {/* 1. HERO COMMERCE BANNER */}
             <Hero 
               onShopDealsClick={() => handleScrollToId('catalog-anchor')}
@@ -445,7 +443,7 @@ export default function App() {
               </div>
 
             </div>
-          </main>
+          </div>
         )}
 
         {currentView.type === 'category' && (
@@ -474,7 +472,8 @@ export default function App() {
         {currentView.type === 'evidence-detail' && (
           <EvidenceDetailModal
             product={live(currentView.product)}
-            logs={auditLogs.filter((log) => log.productId === currentView.product.id)}
+            logs={records.logs.filter((log) => log.productId === currentView.product.id)}
+            complaints={records.complaints.filter((c) => c.productId === currentView.product.id)}
             language={language}
             onReport={() => setReportFor(currentView.product.id)}
             onOpenGovernance={() => setCurrentView({ type: 'governance' })}
@@ -523,12 +522,8 @@ export default function App() {
         {currentView.type === 'supplier-console' && (
           <SupplierConsole
             products={products}
-            onAddProduct={(newProd) => setProducts((prev) => [newProd, ...prev])}
-            onUpdateProduct={(updatedProd) => {
-              setProducts((prev) => prev.map((p) => p.id === updatedProd.id ? updatedProd : p));
-            }}
-            auditLogs={auditLogs}
-            onAddAuditLog={(newLog) => setAuditLogs((prev) => [newLog, ...prev])}
+            logs={records.logs}
+            onAct={act}
             language={language}
           />
         )}
@@ -555,14 +550,15 @@ export default function App() {
             </div>
             <GovernanceConsole
               products={products}
-              auditLogs={auditLogs}
-              onAddAuditLog={handleAddAuditLog}
+              logs={records.logs}
+              complaints={records.complaints}
+              onAct={act}
               onOpenRecord={openRecord}
             />
           </div>
         )}
         </Suspense>
-      </div>
+      </main>
 
       {/* FOOTER */}
       <Footer 

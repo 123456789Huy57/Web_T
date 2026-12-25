@@ -1,7 +1,6 @@
 import { QRCodeSVG } from 'qrcode.react';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, MapPin, Minus, Plus, ShieldCheck, ShoppingBag, Truck } from 'lucide-react';
-import { PRODUCTS } from '../data';
 import { Product } from '../types';
 import { Language } from '../lib/translation';
 import { productDescription, productName, productNutritionNotes, productStorageAdvice, productUnit } from '../lib/productCopy';
@@ -14,7 +13,7 @@ interface ProductDetailPageProps {
   onAddToCart: (product: Product, qty: number) => void;
   onRelatedClick: (product: Product) => void;
   onViewEvidence: (product: Product) => void;
-  products?: Product[];
+  products: Product[];
   language?: Language;
 }
 
@@ -34,7 +33,7 @@ export default function ProductDetailPage({
   onAddToCart,
   onRelatedClick,
   onViewEvidence,
-  products = PRODUCTS,
+  products,
   language = 'vi',
 }: ProductDetailPageProps) {
   const [selectedImage, setSelectedImage] = useState(product.image);
@@ -81,7 +80,7 @@ export default function ProductDetailPage({
             )}
           </div>
 
-          <main className="lg:col-span-4 space-y-6">
+          <div className="lg:col-span-4 space-y-6">
             <section>
               <p className="text-xs font-extrabold text-slate-600 ">{isVi ? 'Nhà cung cấp nông sản' : 'Local farm supplier'}</p>
               <h1 className="mt-1 text-3xl font-black text-slate-950 leading-tight">{name}</h1>
@@ -127,7 +126,7 @@ export default function ProductDetailPage({
               <p className="text-xs font-extrabold text-slate-600 ">{isVi ? 'Mô tả sản phẩm' : 'Description'}</p>
               <p className="mt-2 text-slate-700 leading-relaxed">{description}</p>
             </section>
-          </main>
+          </div>
 
           <aside className="lg:col-span-3 bg-white border border-slate-200 shadow-sm p-5 space-y-5">
             <div className="flex items-start gap-3 border-b border-slate-100 pb-4">

@@ -1,4 +1,4 @@
-import { Product, Supplier, AuditLog } from './types';
+import { ProductData, Supplier, AuditLog, Complaint } from './types';
 
 export const SUPPLIERS: Record<string, Supplier> = {
   s1: {
@@ -7,7 +7,6 @@ export const SUPPLIERS: Record<string, Supplier> = {
     location: 'Cao Lãnh, Đồng Tháp',
     founded: 2012,
     reputationScore: 97,
-    disputesCount: 0,
     responsibleParty: 'Trần Văn Sang, Coop Leader',
     governanceTier: 'Elite',
     bio: 'Green Farm specializes in high-quality seasonal tropical fruits, utilizing certified biological pest controls and transparent soil residue logs.'
@@ -18,7 +17,6 @@ export const SUPPLIERS: Record<string, Supplier> = {
     location: 'Củ Chi, Ho Chi Minh City',
     founded: 2016,
     reputationScore: 95,
-    disputesCount: 0,
     responsibleParty: 'Nguyễn Thị Hoa, Chief Inspector',
     governanceTier: 'Elite',
     bio: 'A state-of-the-art cooperative dedicated to organic vegetables, leafy greens, and farm-fresh herbs irrigated with mineral-tested well water.'
@@ -29,7 +27,6 @@ export const SUPPLIERS: Record<string, Supplier> = {
     location: 'Lạc Dương, Đà Lạt',
     founded: 2018,
     reputationScore: 94,
-    disputesCount: 0,
     responsibleParty: 'Phạm Minh Tuấn, Greenhouse Director',
     governanceTier: 'Standard',
     bio: 'High-altitude protected cultivation in the mist-filled highlands. Highland Fresh focuses on strawberries, temperate berries, and edible flowers.'
@@ -40,7 +37,6 @@ export const SUPPLIERS: Record<string, Supplier> = {
     location: 'Bến Tre, Mekong Delta',
     founded: 2015,
     reputationScore: 91,
-    disputesCount: 1,
     responsibleParty: 'Lê Hoàng Minh, Livestock Lead',
     governanceTier: 'Standard',
     bio: 'Pasture-raised poultry and animal husbandry utilizing traditional medicinal herb-infused feed arrays instead of preventive chemical antibiotics.'
@@ -51,7 +47,6 @@ export const SUPPLIERS: Record<string, Supplier> = {
     location: 'Long Xuyên, An Giang',
     founded: 2009,
     reputationScore: 98,
-    disputesCount: 0,
     responsibleParty: 'Võ Quốc Bảo, Mill Administrator',
     governanceTier: 'Elite',
     bio: 'Specialist organic grain mill preservation collective working with delta smallholders to bring heritage fragrant rice back to Vietnamese tables.'
@@ -62,7 +57,6 @@ export const SUPPLIERS: Record<string, Supplier> = {
     location: 'Rạch Giá, Kiên Giang',
     founded: 2020,
     reputationScore: 89,
-    disputesCount: 2,
     responsibleParty: 'Đặng Quốc Khánh, Safety Auditor',
     governanceTier: 'Provisional',
     bio: 'Coastal aquaculture and ocean trawling operations with direct vessel cold-chain tracking logs certified by local marine wardens.'
@@ -119,7 +113,7 @@ export const CATEGORIES = [
   }
 ];
 
-export const PRODUCTS: Product[] = [
+export const PRODUCTS: ProductData[] = [
   {
     id: 'p1',
     name: 'Đồng Tháp Cat Chu Mangoes',
@@ -134,7 +128,6 @@ export const PRODUCTS: Product[] = [
     supplierName: 'Green Farm',
     description: 'Beautiful, fragrant Cat Chu mangoes from local Cao Lãnh groves. Famous for their smooth pulp, lack of fiber, and rich natural sweetness.',
     evidenceCoverage: 'Highest',
-    integrityStatus: 'No changes',
     originProvince: 'Đồng Tháp',
     isOrganic: false,
     hasPromo: true,
@@ -194,7 +187,6 @@ export const PRODUCTS: Product[] = [
     supplierName: 'An Phú Organics',
     description: 'Vibrant, tender organic morning spinach (rau muống) hand-harvested daily in Củ Chi. Crisp stems and rich nutritional profile.',
     evidenceCoverage: 'Highest',
-    integrityStatus: 'No changes',
     originProvince: 'Củ Chi',
     isOrganic: true,
     hasPromo: false,
@@ -253,7 +245,6 @@ export const PRODUCTS: Product[] = [
     supplierName: 'Highland Fresh',
     description: 'Juicy, fragrant Đà Lạt garden strawberries grown inside advanced climate greenhouses using sustainable drip technology.',
     evidenceCoverage: 'Medium',
-    integrityStatus: 'Corrected',
     originProvince: 'Đà Lạt',
     isOrganic: false,
     hasPromo: true,
@@ -307,7 +298,6 @@ export const PRODUCTS: Product[] = [
     supplierName: 'Mekong Farm',
     description: 'Premium thick golden yolks from hens that forage in Bến Tre orchards, fed with a proprietary mix of fresh turmeric and ginger.',
     evidenceCoverage: 'Basic',
-    integrityStatus: 'Under Review',
     originProvince: 'Bến Tre',
     isOrganic: false,
     hasPromo: false,
@@ -352,7 +342,6 @@ export const PRODUCTS: Product[] = [
     supplierName: 'Terra Rice Mills',
     description: 'Grown in rich alluvial soils of the Mekong Delta, this premium brown rice is processed lightly to preserve the nutritious bran coat.',
     evidenceCoverage: 'Highest',
-    integrityStatus: 'No changes',
     originProvince: 'An Giang',
     isOrganic: true,
     hasPromo: false,
@@ -395,7 +384,6 @@ export const PRODUCTS: Product[] = [
     supplierName: 'BlueRiver Seafood',
     description: 'Fresh boneless sea bass fillet, immediately portioned and vacuum packed at a temperature-regulated Kiên Giang port facility.',
     evidenceCoverage: 'Basic',
-    integrityStatus: 'No changes',
     originProvince: 'Kiên Giang',
     isOrganic: false,
     hasPromo: false,
@@ -439,7 +427,6 @@ export const PRODUCTS: Product[] = [
     supplierName: 'Green Farm',
     description: 'Intensely fragrant passion fruit from the delta, famous for its high vitamin density and perfect sweet-tart culinary balance.',
     evidenceCoverage: 'Medium',
-    integrityStatus: 'No changes',
     originProvince: 'Đồng Tháp',
     isOrganic: false,
     hasPromo: false,
@@ -482,7 +469,6 @@ export const PRODUCTS: Product[] = [
     supplierName: 'Highland Fresh',
     description: 'Rich, tangy goat milk cheese hand-crafted in small batches by independent cheesemakers, wrapped in natural local leaves.',
     evidenceCoverage: 'Medium',
-    integrityStatus: 'No changes',
     originProvince: 'Đà Lạt',
     isOrganic: false,
     hasPromo: false,
@@ -525,7 +511,6 @@ export const PRODUCTS: Product[] = [
     supplierName: 'Highland Fresh',
     description: 'Delicate, premium oyster mushrooms cultivated on clean oak-wood organic substrate logs in Đà Lạt highlands. Velvety flavor profile.',
     evidenceCoverage: 'Self-declared',
-    integrityStatus: 'No changes',
     originProvince: 'Đà Lạt',
     isOrganic: false,
     hasPromo: false,
@@ -569,7 +554,6 @@ export const PRODUCTS: Product[] = [
     supplierName: 'Mekong Farm',
     description: 'Fresh, organic sweet-water coconuts harvested manually from the coastal sands of Bến Tre. Extremely crisp, natural electrolyte beverage.',
     evidenceCoverage: 'Basic',
-    integrityStatus: 'Under Review',
     originProvince: 'Bến Tre',
     isOrganic: false,
     hasPromo: false,
@@ -613,7 +597,6 @@ export const PRODUCTS: Product[] = [
     supplierName: 'Green Farm',
     description: 'An elegant hand-woven bamboo basket curated with premium tree-ripened Cat Chu mangoes, sweet Dalat strawberries, and pristine Ben Tre coconuts. Suitable for meaningful, evidence-backed gifting.',
     evidenceCoverage: 'Highest',
-    integrityStatus: 'No changes',
     originProvince: 'Đồng Tháp & Đà Lạt',
     isOrganic: false,
     hasPromo: true,
@@ -645,16 +628,48 @@ export const PRODUCTS: Product[] = [
   }
 ];
 
+/** Hai khiếu nại đang mở khi vào trang. Trạng thái "Đang rà soát" của hai sản phẩm này đến từ đây. */
+export const INITIAL_COMPLAINTS: Complaint[] = [
+  {
+    id: 'kn-1',
+    productId: 'p4',
+    text: 'Trứng ghi “không dùng kháng sinh” nhưng hóa đơn đính kèm là của loại cám thông thường.',
+    filedBy: 'Kiểm toán viên độc lập (mẫu)',
+    filedAt: '2026-06-28',
+    state: 'open',
+  },
+  {
+    id: 'kn-2',
+    productId: 'p10',
+    text: 'Phiếu mẫu đất trên hồ sơ không khớp với bản đã công bố.',
+    filedBy: 'Người mua (mẫu)',
+    filedAt: '2026-06-25',
+    state: 'open',
+  },
+];
+
 export const INITIAL_AUDIT_LOGS: AuditLog[] = [
   {
     id: 'log1',
+    complaintId: 'kn-1',
     productId: 'p4',
     productName: 'Free-Range Herbal Eggs',
     date: '2026-06-28',
     type: 'Dispute Filed',
-    description: 'Independent consumer investigator reported that Mekong Farm eggs were listed as "No Antibiotics" but attached invoice corresponds to a conventional regional veterinary feed mixture.',
-    actor: 'Independent Lead Auditor (John Miller)',
+    description: 'Trứng ghi “không dùng kháng sinh” nhưng hóa đơn đính kèm là của loại cám thông thường.',
+    actor: 'Kiểm toán viên độc lập (mẫu)',
     hash: '8f793e82a92c30df2b7123aa12891d200e0b490d1f885e72b49bc3343c19bca4'
+  },
+  {
+    id: 'log5',
+    complaintId: 'kn-2',
+    productId: 'p10',
+    productName: 'Premium Bến Tre Sweet Coconuts',
+    date: '2026-06-25',
+    type: 'Dispute Filed',
+    description: 'Phiếu mẫu đất trên hồ sơ không khớp với bản đã công bố.',
+    actor: 'Người mua (mẫu)',
+    hash: '51c7be0a4d3f92e86ab1470d2f9e65c3b8a04e17d6f2395ac08e7b41f3d62a90'
   },
   {
     id: 'log2',
@@ -662,7 +677,7 @@ export const INITIAL_AUDIT_LOGS: AuditLog[] = [
     productName: 'Đà Lạt Sweet Strawberries',
     date: '2026-06-18',
     type: 'Correction Logged',
-    description: 'Highland Fresh corrected their greenhouse coco-coir video link after an auditor found the previous link triggered an access error on the peer node.',
+    description: 'Sửa link video nhà kính vì link cũ không mở được.',
     actor: 'Phạm Minh Tuấn (Highland Fresh)',
     hash: 'c8d42398e01da12cb102f9e1e90de2340dfba29103e0b29c92e1e0d3e23945bd'
   },
