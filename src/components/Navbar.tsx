@@ -124,7 +124,6 @@ export default function Navbar({
           {/* 1. GREENCHAIN LOGO WORDMARK */}
           <button
             type="button"
-            aria-label={language === 'vi' ? 'GreenChain Market, về trang chủ' : 'GreenChain Market, home'}
             onClick={() => onNavigate({ type: 'homepage' })}
             className="flex items-center gap-2 cursor-pointer select-none shrink-0"
           >
@@ -133,6 +132,7 @@ export default function Navbar({
               <span className="text-[#064E3B]">Chain</span>
               <span className="text-[#F4B400] ml-1">Market</span>
             </div>
+            <span className="sr-only">{language === 'vi' ? ', về trang chủ' : ', home'}</span>
           </button>
 
           {/* 2. SEARCH BAR & DELIVERY SELECTOR */}
@@ -144,7 +144,6 @@ export default function Navbar({
                 onClick={() => setIsCityDropdownOpen(!isCityDropdownOpen)}
                 className="flex items-center gap-1.5 px-3 py-2 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-lg text-xs font-bold text-gray-700 transition-colors"
                 id="delivery-city-selector"
-                aria-label={`${t.deliverTo} ${city}`}
                 aria-expanded={isCityDropdownOpen}
               >
                 <MapPin className="h-3.5 w-3.5 text-[#15803D]" />
@@ -152,7 +151,7 @@ export default function Navbar({
                   <div className="text-xs text-gray-600 font-black">{t.deliverTo}</div>
                   <div className="truncate max-w-[120px]">{city}</div>
                 </div>
-                <div className="sr-only sm:hidden">{city}</div>
+                <div className="sr-only sm:hidden">{t.deliverTo} {city}</div>
                 <ChevronDown className="h-3 w-3 text-gray-600" />
               </button>
 
@@ -213,12 +212,12 @@ export default function Navbar({
                 onClick={() => setIsAccountOpen(!isAccountOpen)}
                 className="flex items-center gap-2 px-3 py-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-xs font-bold text-gray-700"
                 id="account-menu-trigger"
-                aria-label={t.premiumAccount}
                 aria-expanded={isAccountOpen}
               >
-                <div className="h-6 w-6 rounded-full bg-emerald-100 flex items-center justify-center text-[#064E3B] font-black shrink-0">
+                <div className="h-6 w-6 rounded-full bg-emerald-100 flex items-center justify-center text-[#064E3B] font-black shrink-0" aria-hidden="true">
                   KH
                 </div>
+                <span className="sr-only lg:hidden">{t.premiumAccount}</span>
                 <div className="text-left hidden lg:block leading-tight">
                   <div className="text-xs text-gray-600 font-black">{t.premiumAccount}</div>
                   <div className="truncate max-w-[100px]">khach@example.com</div>

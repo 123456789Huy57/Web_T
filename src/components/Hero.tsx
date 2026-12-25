@@ -83,9 +83,9 @@ export default function Hero({ onShopDealsClick, onTransparencyClick, language =
                   <div className="inline-flex items-center gap-1 text-xs font-black text-[#BE123C] bg-rose-50 px-2 py-0.5 rounded-md mb-2 tracking-tight">
                     <Tag className="h-2.5 w-2.5" /> {isVi ? 'Giảm đến 35%' : 'Save up to 35%'}
                   </div>
-                  <h3 className="font-black text-gray-900 text-base leading-snug ">
+                  <h2 className="font-black text-gray-900 text-base leading-snug ">
                     {isVi ? 'Rau quả mới trong ngày' : "Today's Harvest Deals"}
-                  </h3>
+                  </h2>
                   <p className="text-xs text-gray-600 mt-1 line-clamp-2">
                     {isVi ? 'Rau xanh mới thu hoạch và xoài chín ngọt trong ngày.' : 'Freshly cut greens and sweet morning mangoes.'}
                   </p>
@@ -115,9 +115,9 @@ export default function Hero({ onShopDealsClick, onTransparencyClick, language =
                   <div className="inline-flex items-center gap-1 text-xs font-black text-[#064E3B] bg-emerald-50 px-2 py-0.5 rounded-md mb-2 tracking-tight">
                     <ShoppingBag className="h-2.5 w-2.5" /> {isVi ? 'Gian bếp an tâm' : 'Safe Pantry'}
                   </div>
-                  <h3 className="font-black text-gray-900 text-base leading-snug ">
+                  <h2 className="font-black text-gray-900 text-base leading-snug ">
                     {isVi ? 'Gạo và đồ khô chọn lọc' : 'Organic Pantry Picks'}
-                  </h3>
+                  </h2>
                   <p className="text-xs text-gray-600 mt-1 line-clamp-2">
                     {isVi ? 'Gạo thơm, muối biển và thực phẩm khô có hồ sơ nguồn gốc.' : 'Long-grain fragrant rice and additive-free sea salt.'}
                   </p>
@@ -147,9 +147,9 @@ export default function Hero({ onShopDealsClick, onTransparencyClick, language =
                   <div className="inline-flex items-center gap-1 text-xs font-black text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md mb-2 tracking-tight">
                     <Gift className="h-2.5 w-2.5" /> {isVi ? 'Quà tặng' : 'Premium Gifts'}
                   </div>
-                  <h3 className="font-black text-gray-900 text-base leading-snug ">
+                  <h2 className="font-black text-gray-900 text-base leading-snug ">
                     {isVi ? 'Giỏ trái cây biếu tặng' : 'Fruit Gift Baskets'}
-                  </h3>
+                  </h2>
                   <p className="text-xs text-gray-600 mt-1 line-clamp-2">
                     {isVi ? 'Giỏ trái cây đẹp mắt cho gia đình, đối tác và sự kiện.' : 'Polished fruit boxes for corporate or family events.'}
                   </p>
