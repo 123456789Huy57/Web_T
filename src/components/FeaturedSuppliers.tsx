@@ -1,41 +1,35 @@
 import React from 'react';
 import { Language } from '../lib/translation';
+import { Product } from '../types';
 import MarketImage from './MarketImage';
 
 interface FeaturedSuppliersProps {
+  products: Product[];
   onSelectSupplier: (supplierName: string) => void;
   language?: Language;
 }
 
-export default function FeaturedSuppliers({ onSelectSupplier, language = 'vi' }: FeaturedSuppliersProps) {
+export default function FeaturedSuppliers({ products, onSelectSupplier, language = 'vi' }: FeaturedSuppliersProps) {
   const isVi = language === 'vi';
+  const count = (supplierId: string, level = 4) => products.filter((p) => p.supplierId === supplierId && p.evidenceLevel <= level).length;
   const suppliers = [
     {
       id: 's1',
       name: 'Green Farm',
       location: 'Đồng Tháp',
       image: 'https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=500&q=80',
-      batchesCount: 6,
-      coverage: '4/5',
-      evidence: isVi ? 'Đang cập nhật' : 'In progress',
     },
     {
       id: 's2',
       name: 'An Phú Organics',
       location: 'Củ Chi',
       image: 'https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=500&q=80',
-      batchesCount: 4,
-      coverage: '5/5',
-      evidence: isVi ? 'Có biên bản kiểm tra chéo' : 'Peer-check report attached',
     },
     {
       id: 's3',
       name: 'Highland Fresh',
       location: 'Đà Lạt',
       image: 'https://images.unsplash.com/photo-1464965911861-746a04b4bca6?auto=format&fit=crop&w=500&q=80',
-      batchesCount: 3,
-      coverage: '3/5',
-      evidence: isVi ? 'Đang xem xét' : 'Under review',
     },
   ];
 
@@ -50,7 +44,7 @@ export default function FeaturedSuppliers({ onSelectSupplier, language = 'vi' }:
             {isVi ? 'Nhà vườn và hợp tác xã nổi bật' : 'Featured Farms & Co-ops'}
           </h2>
           <p className="text-xs text-gray-600 mt-1">
-            {isVi ? 'Xem các đơn vị đang bán hàng, số lô đang hoạt động và mức độ có bằng chứng.' : 'View active suppliers, registered batches, and evidence coverage.'}
+            {isVi ? 'Xem các đơn vị đang bán hàng, số sản phẩm và bằng chứng đi kèm.' : 'Suppliers, their products and the evidence behind them.'}
           </p>
         </div>
 
@@ -70,9 +64,8 @@ export default function FeaturedSuppliers({ onSelectSupplier, language = 'vi' }:
 
               <div className="p-5 flex-1 space-y-3 text-xs text-gray-700">
                 <Row label={isVi ? 'Trạng thái' : 'Status'} value={isVi ? 'Đang bán' : 'Active'} green />
-                <Row label={isVi ? 'Lô đang mở' : 'Active batches'} value={`${sup.batchesCount}`} />
-                <Row label={isVi ? 'Độ phủ bằng chứng' : 'Evidence coverage'} value={sup.coverage} />
-                <Row label={isVi ? 'Bằng chứng độc lập' : 'Independent evidence'} value={sup.evidence} />
+                <Row label={isVi ? 'Sản phẩm đang bán' : 'Products on sale'} value={`${count(sup.id)}`} />
+                <Row label={isVi ? 'Có chứng nhận hoặc kiểm nghiệm độc lập' : 'With independent certificate or lab test'} value={`${count(sup.id, 1)}/${count(sup.id)}`} />
               </div>
 
               <div className="p-5 pt-0">

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { AlertCircle, ArrowLeft, CheckCircle2, ChevronDown, ClipboardList, Database, FileText, Flag, MapPin, Truck, type LucideIcon } from 'lucide-react';
 import { AuditLog, AuditType, Complaint, ComplaintOutcome, Product } from '../types';
 import { isSessionLog } from '../lib/governance';
-import { evidenceLevel, receivedQuantity } from '../lib/lotRules';
+import { batchLabel, evidenceLevel, receivedQuantity } from '../lib/lotRules';
 import { displayClaimText } from '../lib/productCopy';
 import { ERROR_REASON, FIT, MANGO_LOT, type StageKey } from '../lots';
 import { Language } from '../lib/translation';
@@ -86,7 +86,7 @@ export default function EvidenceDetailModal({ product, logs, complaints, onRepor
             <ArrowLeft className="h-4 w-4" />
             <span>{isVi ? 'Quay lại sản phẩm' : 'Back to product'}</span>
           </button>
-          <span className="record-code text-xs font-bold text-slate-600 bg-white border border-slate-200 px-3 py-1">{LOT.id}</span>
+          <span className="record-code text-xs font-bold text-slate-600 bg-white border border-slate-200 px-3 py-1">{batchLabel(product.id, language)}</span>
         </div>
 
         {isDemoProduct ? (

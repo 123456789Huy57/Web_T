@@ -1,5 +1,5 @@
 import type { AuditLog, AuditType, Complaint, ComplaintOutcome, IntegrityStatus, Product, ProductData } from '../types';
-import { coverageOf, lotOf, stockLimit } from './lotRules';
+import { lotOf, productLevel, stockLimit } from './lotRules';
 
 /** Loại nhật ký ghi lại khi đóng khiếu nại, theo kết quả. */
 const OUTCOME_LOG: Record<ComplaintOutcome, AuditType> = {
@@ -39,7 +39,7 @@ export function recordStatus(productId: string, { complaints, logs }: Records): 
 }
 
 export const withStatus = (state: RecordState): Product[] =>
-  state.products.map((p) => ({ ...p, integrityStatus: recordStatus(p.id, state), evidenceCoverage: coverageOf(p.claims) }));
+  state.products.map((p) => ({ ...p, integrityStatus: recordStatus(p.id, state), evidenceLevel: productLevel(p) }));
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const day = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;

@@ -4,8 +4,9 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { INITIAL_AUDIT_LOGS, INITIAL_COMPLAINTS, PRODUCTS } from '../data';
 import { type Lot, MANGO_LOT } from '../lots';
+import type { EvidenceType } from '../types';
 import { applyAction } from './governance';
-import { activeEvents, checkLot, coverageOf, evidenceLevel, receivedQuantity, stockLimit } from './lotRules';
+import { activeEvents, batchLabel, checkLot, evidenceLevel, productLevel, provenStages, receivedQuantity, stockLimit } from './lotRules';
 
 const mango = PRODUCTS.find((p) => p.id === 'p1')!;
 const change = (edit: (lot: Lot) => void): Lot => { const lot = structuredClone(MANGO_LOT); edit(lot); return lot; };
@@ -68,8 +69,23 @@ it('nhà cung cấp không đặt được tồn kho lớn hơn số kho đã nh
 describe('cấp bằng chứng', () => {
   it('suy ra từ loại, theo đúng bảng trong README', () => {
     expect((['Government Certificate', 'Third-Party Lab Test', 'Soil/Water Sample', 'Geotagged Photo/Video', 'Supplier Self-Declaration'] as const).map(evidenceLevel)).toEqual([1, 1, 2, 3, 4]);
-    expect(coverageOf([])).toBe('Self-declared');
-    expect(coverageOf([{ evidence: { type: 'Supplier Self-Declaration' } }, { evidence: { type: 'Soil/Water Sample' } }])).toBe('Medium');
+    const claims = (...types: EvidenceType[]) => types.map((type) => ({ ...mango.claims[0], evidence: { ...mango.claims[0].evidence, type } }));
+    expect(productLevel({ id: 'moi', claims: [] })).toBe(4);
+    expect(productLevel({ id: 'moi', claims: claims('Supplier Self-Declaration', 'Soil/Water Sample') })).toBe(2);
+  });
+
+  it('sản phẩm có hồ sơ lô thì lấy cấp của lô: giấy của vườn không nâng cấp cho lô xoài', () => {
+    expect(mango.claims.map((c) => c.evidence.type)).toContain('Government Certificate');
+    expect(productLevel(mango)).toBe(Math.min(...MANGO_LOT.stages.map((s) => evidenceLevel(s.evidenceType))));
+    expect(productLevel(mango)).toBe(3);
+    expect(provenStages('p1')).toEqual({ done: 2, total: 5 });
+    expect(provenStages('p2')).toBeUndefined();
+  });
+
+  it('mã lô lấy từ hồ sơ, sản phẩm chưa có hồ sơ thì nói rõ', () => {
+    expect(batchLabel('p1', 'vi')).toBe(MANGO_LOT.id);
+    expect(batchLabel('p3', 'vi')).toBe('Chưa có hồ sơ lô');
+    expect(batchLabel('p3', 'en')).toBe('No batch record yet');
   });
 
   it('kiểm tra chéo trong nhóm nông hộ không được tính là kiểm nghiệm độc lập', () => {
@@ -84,4 +100,15 @@ it('dữ liệu mẫu không dùng tên tổ chức có thật, và chỉ có m�
   expect(files.length).toBeGreaterThan(20);
   const banned = /eurofins|quatest|control union|usda|\bsgs\b|dept of ag|sở nông nghiệp|\bpgs\b|pasteur institute|viện pasteur|level 0-5|\bA[0-5]( |-|–|—)|assurance A/i;
   for (const file of files) expect(readFileSync(file, 'utf-8').match(banned)?.[0], file).toBeUndefined();
+});
+
+describe('màn hình không tự ghép mã lô, tự chấm cấp hay viết tay tỷ lệ', () => {
+  const root = join(import.meta.dirname, '..');
+  const screens = [join(root, 'App.tsx'), ...readdirSync(join(root, 'components')).map((f) => join(root, 'components', f))];
+  const code = (file: string) => readFileSync(file, 'utf-8');
+
+  it.each(screens.map((f) => [f.split('/').at(-1)!, code(f)]))('%s', (name, text) => {
+    expect(text).not.toMatch(/BATCH-\$|['"`>]\d\/5\b/);
+    if (name !== 'EvidenceDetailModal.tsx') expect(text.replace(/evidenceLevel\(stage\./g, '')).not.toMatch(/evidenceLevel\(/);
+  });
 });

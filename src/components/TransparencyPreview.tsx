@@ -4,6 +4,8 @@ import { IntegrityStatus } from '../types';
 import StatusBadge from './StatusBadge';
 import { Language } from '../lib/translation';
 import MarketImage from './MarketImage';
+import { productLevel, provenStages } from '../lib/lotRules';
+import { MANGO_LOT } from '../lots';
 
 interface TransparencyPreviewProps {
   onViewDetail: () => void;
@@ -13,6 +15,8 @@ interface TransparencyPreviewProps {
 
 export default function TransparencyPreview({ onViewDetail, status, language = 'vi' }: TransparencyPreviewProps) {
   const isVi = language === 'vi';
+  const { done, total } = provenStages(MANGO_LOT.productId)!;
+  const level = productLevel({ id: MANGO_LOT.productId, claims: [] });
 
   return (
     <div className="bg-white py-12 border-b border-gray-100">
@@ -60,7 +64,7 @@ export default function TransparencyPreview({ onViewDetail, status, language = '
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="h-5 w-5 text-[#F4B400]" />
                   <span className="text-xs text-emerald-100 font-black">
-                    Batch ID: BATCH-MANGO-20260615-001
+                    {isVi ? 'Mã lô' : 'Batch ID'}: {MANGO_LOT.id}
                   </span>
                 </div>
                 <StatusBadge status={status} language={language} />
@@ -69,12 +73,12 @@ export default function TransparencyPreview({ onViewDetail, status, language = '
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-4 gap-x-6 text-xs">
                 <div>
                   <span className="text-emerald-300 font-bold block text-xs ">
-                    {isVi ? 'Độ phủ bằng chứng' : 'Evidence coverage'}
+                    {isVi ? 'Bằng chứng ngoài tự khai' : 'Beyond self-declaration'}
                   </span>
                   <div className="flex items-center gap-2 mt-1">
-                    <span className="font-extrabold text-white">4/5 {isVi ? 'giai đoạn' : 'stages'}</span>
+                    <span className="font-extrabold text-white">{done}/{total} {isVi ? 'bước' : 'stages'}</span>
                     <div className="flex-1 h-1.5 bg-emerald-950 rounded-full overflow-hidden">
-                      <div className="h-full bg-[#16A34A] rounded-full" style={{ width: '80%' }} />
+                      <div className="h-full bg-[#16A34A] rounded-full" style={{ width: `${(done / total) * 100}%` }} />
                     </div>
                   </div>
                 </div>
@@ -84,7 +88,7 @@ export default function TransparencyPreview({ onViewDetail, status, language = '
                     {isVi ? 'Cấp bằng chứng cao nhất' : 'Highest evidence level'}
                   </span>
                   <span className="text-white font-extrabold block mt-1">
-                    {isVi ? 'Cấp 3, ảnh có vị trí và giờ chụp' : 'Level 3, photos with location and time'}
+                    {isVi ? `Cấp ${level}, ảnh có vị trí và giờ chụp` : `Level ${level}, photos with location and time`}
                   </span>
                 </div>
 

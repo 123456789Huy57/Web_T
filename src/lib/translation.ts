@@ -40,7 +40,6 @@ export const TRANSLATIONS = {
 
     claimsAndEvidence: 'Tuyên bố và bằng chứng',
     evidenceProfile: 'Hồ sơ bằng chứng',
-    evidenceCoverage: 'Mức độ có bằng chứng',
     integrityStatus: 'Tình trạng hồ sơ',
     originProvince: 'Tỉnh/thành',
     organic: 'Hữu cơ',
@@ -121,7 +120,6 @@ export const TRANSLATIONS = {
 
     claimsAndEvidence: 'Claims & Evidence',
     evidenceProfile: 'Evidence Profile',
-    evidenceCoverage: 'Evidence Coverage',
     integrityStatus: 'Record Status',
     originProvince: 'Province',
     organic: 'Organic',

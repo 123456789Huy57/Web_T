@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { AlertCircle, Check, Clock, Filter, RotateCcw, X } from 'lucide-react';
 import { Product } from '../types';
-import { evidenceLevel } from '../lib/lotRules';
+import { lotOf } from '../lib/lotRules';
 import { CATEGORIES } from '../data';
 import ProductCard from './ProductCard';
 import MarketImage from './MarketImage';
@@ -93,8 +93,8 @@ export default function CategoryListing({
       if (organicOnly && !p.isOrganic) return false;
       if (promoOnly && !p.hasPromo) return false;
       if (evidenceFilter === 'Attached' && p.isEvidenceMissing) return false;
-      if (evidenceFilter === 'BatchLevel' && (p.isEvidenceMissing || p.claims.length === 0)) return false;
-      if (evidenceFilter === 'Independent' && (p.isEvidenceMissing || !p.claims.some((c) => evidenceLevel(c.evidence.type) === 1))) return false;
+      if (evidenceFilter === 'BatchLevel' && !lotOf(p.id)) return false;
+      if (evidenceFilter === 'Independent' && (p.isEvidenceMissing || p.evidenceLevel !== 1)) return false;
       if (evidenceFilter === 'NoChanges' && p.integrityStatus !== 'No changes') return false;
       if (evidenceFilter === 'UnderReview' && p.integrityStatus !== 'Under Review') return false;
       if (evidenceFilter === 'Missing' && !p.isEvidenceMissing) return false;
@@ -123,7 +123,7 @@ export default function CategoryListing({
   const evidenceOptions = [
     ['All', isVi ? 'Tất cả lô hàng' : 'All batches'],
     ['Attached', isVi ? 'Có bằng chứng đính kèm' : 'Evidence attached'],
-    ['BatchLevel', isVi ? 'Bằng chứng theo lô/sự kiện' : 'Batch/Event evidence'],
+    ['BatchLevel', isVi ? 'Có hồ sơ lô' : 'Has a batch record'],
     ['Independent', isVi ? 'Có bằng chứng độc lập' : 'Independent evidence'],
     ['NoChanges', isVi ? 'Không phát hiện thay đổi' : 'No changes detected'],
     ['UnderReview', isVi ? 'Đang rà soát' : 'Under review'],
@@ -280,6 +280,7 @@ export default function CategoryListing({
               </div>
             )}
 
+            <h2 className="sr-only">{isVi ? 'Danh sách sản phẩm' : 'Products'}</h2>
             {filteredProducts.length > 0 ? (
               <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
                 {filteredProducts.map((p) => (

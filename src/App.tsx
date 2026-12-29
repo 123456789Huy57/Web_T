@@ -19,7 +19,6 @@ import { PRODUCTS, INITIAL_AUDIT_LOGS, INITIAL_COMPLAINTS } from './data';
 import { ShieldCheck, Filter, X } from 'lucide-react';
 import { Language } from './lib/translation';
 import { productDescription, productName } from './lib/productCopy';
-import { evidenceLevel } from './lib/lotRules';
 import { MANGO_LOT } from './lots';
 import { Action, applyAction, RecordState, withStatus } from './lib/governance';
 
@@ -235,8 +234,7 @@ export default function App() {
 
     const matchesCategory = selectedCategory === 'all' || p.category === selectedCategory;
 
-    const highestLevelOnProduct = Math.min(...p.claims.map(c => evidenceLevel(c.evidence.type)));
-    const matchesEvidence = highestLevelOnProduct <= minEvidenceLevel;
+    const matchesEvidence = p.evidenceLevel <= minEvidenceLevel;
 
     const matchesStatus = statusFilter === 'all' || p.integrityStatus === statusFilter;
 
@@ -322,6 +320,7 @@ export default function App() {
 
             {/* 6. FEATURED COOPERATIVE FARM SUPPLIERS */}
             <FeaturedSuppliers 
+              products={products}
               onSelectSupplier={(supName) => {
                 setSearchQuery(supName);
                 setCurrentView({ type: 'category', categoryKey: 'all' });
@@ -506,7 +505,7 @@ export default function App() {
 
         {currentView.type === 'orders' && (
           <OrderHistoryPage
-            orders={orders}
+            orders={orders.map((o) => ({ ...o, items: o.items.map((it) => ({ ...it, product: live(it.product) })) }))}
             onSelectProduct={(prod) => setCurrentView({ type: 'product-detail', product: prod })}
             onViewEvidenceDetail={(prod) => setCurrentView({ type: 'evidence-detail', product: prod })}
             onReportSuspiciousClaim={(prod) => setReportFor(prod.id)}

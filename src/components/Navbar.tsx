@@ -128,9 +128,9 @@ export default function Navbar({
             className="flex items-center gap-2 cursor-pointer select-none shrink-0"
           >
             <div className="text-lg sm:text-2xl font-black tracking-tighter uppercase flex items-center">
-              <span className="text-[#16A34A]">Green</span>
+              <span className="text-[#15803D]">Green</span>
               <span className="text-[#064E3B]">Chain</span>
-              <span className="text-[#F4B400] ml-1">Market</span>
+              <span className="text-[#8A5A00] ml-1">Market</span>
             </div>
             <span className="sr-only">{language === 'vi' ? ', về trang chủ' : ', home'}</span>
           </button>

@@ -10,7 +10,8 @@ export type ClaimEvidenceFit = 'Pending' | 'Strong' | 'Partial' | 'Weak' | 'Not 
 
 export type GovernanceTier = 'Elite' | 'Standard' | 'Provisional';
 
-export type EvidenceCoverage = 'Highest' | 'Medium' | 'Basic' | 'Self-declared';
+/** 1 là cao nhất, 4 là tự khai. */
+export type EvidenceLevel = 1 | 2 | 3 | 4;
 
 export type IntegrityStatus = 'No changes' | 'Corrected' | 'Under Review';
 
@@ -55,8 +56,8 @@ export interface Product {
   supplierId: string;
   supplierName: string;
   claims: Claim[];
-  /** Suy ra từ loại bằng chứng tốt nhất, xem coverageOf trong lib/lotRules.ts. */
-  evidenceCoverage: EvidenceCoverage;
+  /** Cấp của bằng chứng tốt nhất, xem productLevel trong lib/lotRules.ts. */
+  evidenceLevel: EvidenceLevel;
   /** Suy ra từ khiếu nại và nhật ký, xem recordStatus trong lib/governance.ts. */
   integrityStatus: IntegrityStatus;
   description: string;
@@ -89,8 +90,8 @@ export interface CartItem {
   quantity: number;
 }
 
-/** Dữ liệu gốc của sản phẩm. Trạng thái hồ sơ và độ phủ không lưu ở đây để không ai đặt tay được. */
-export type ProductData = Omit<Product, 'integrityStatus' | 'evidenceCoverage'>;
+/** Dữ liệu gốc của sản phẩm. Trạng thái hồ sơ và cấp bằng chứng không lưu ở đây để không ai đặt tay được. */
+export type ProductData = Omit<Product, 'integrityStatus' | 'evidenceLevel'>;
 
 export type ComplaintOutcome = 'corrected' | 'evidence_added' | 'not_upheld';
 

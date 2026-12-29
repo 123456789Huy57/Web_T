@@ -1,8 +1,10 @@
 import React from 'react';
-import { AlertTriangle, CheckCircle2, Eye, FileText, Plus, Star } from 'lucide-react';
+import { Eye, Plus, Star } from 'lucide-react';
 import { Product } from '../types';
 import { Language } from '../lib/translation';
 import { displayClaimText, productName, productUnit } from '../lib/productCopy';
+import { provenStages } from '../lib/lotRules';
+import EvidenceBadge from './EvidenceBadge';
 import MarketImage from './MarketImage';
 
 interface ProductCardProps {
@@ -17,39 +19,7 @@ export default function ProductCard({ product, onAddToCart, onSelectProduct, lan
   const isVi = language === 'vi';
   const name = productName(product, language);
   const unit = productUnit(product, language);
-
-  const getEvidenceCoverageBadge = () => {
-    switch (product.evidenceCoverage) {
-      case 'Highest':
-        return (
-          <span className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold px-2 py-0.5 rounded-full">
-            <CheckCircle2 className="h-3 w-3 text-[#15803D]" />
-            <span>{isVi ? 'Độ phủ cao' : 'High Evidence Coverage'}</span>
-          </span>
-        );
-      case 'Medium':
-        return (
-          <span className="inline-flex items-center gap-1 bg-blue-50 text-blue-800 border border-blue-200 text-xs font-bold px-2 py-0.5 rounded-full">
-            <FileText className="h-3 w-3 text-blue-500" />
-            <span>{isVi ? 'Độ phủ trung bình' : 'Medium Coverage'}</span>
-          </span>
-        );
-      case 'Basic':
-        return (
-          <span className="inline-flex items-center gap-1 bg-gray-50 text-gray-700 border border-gray-200 text-xs font-bold px-2 py-0.5 rounded-full">
-            <FileText className="h-3 w-3 text-gray-600" />
-            <span>{isVi ? 'Bằng chứng cơ bản' : 'Basic Evidence'}</span>
-          </span>
-        );
-      default:
-        return (
-          <span className="inline-flex items-center gap-1 bg-orange-50 text-orange-800 border border-orange-200 text-xs font-bold px-2 py-0.5 rounded-full">
-            <AlertTriangle className="h-3 w-3 text-orange-700" />
-            <span>{isVi ? 'Tự khai báo' : 'Self-declared only'}</span>
-          </span>
-        );
-    }
-  };
+  const stages = provenStages(product.id);
 
   const getIntegrityBadge = () => {
     switch (product.integrityStatus) {
@@ -75,7 +45,7 @@ export default function ProductCard({ product, onAddToCart, onSelectProduct, lan
         />
 
         <div className="absolute top-2.5 left-2.5 flex flex-col gap-1.5 items-start">
-          {getEvidenceCoverageBadge()}
+          <EvidenceBadge level={product.evidenceLevel} language={language} />
           {product.id === 'p1' && <span className="bg-[#E11D48] text-white text-xs font-black px-2 py-0.5 rounded shadow-sm">{isVi ? 'Giảm 25%' : '-25% Today'}</span>}
           {product.id === 'p3' && <span className="bg-[#E11D48] text-white text-xs font-black px-2 py-0.5 rounded shadow-sm">{isVi ? 'Giảm 30%' : '-30% Hot'}</span>}
           {product.integrityStatus === 'Under Review' && <span key="review" className="animate-status bg-[#E11D48] text-white text-xs font-black px-2 py-0.5 rounded shadow-sm">{isVi ? 'Cần rà soát' : 'Flagged'}</span>}
@@ -108,6 +78,9 @@ export default function ProductCard({ product, onAddToCart, onSelectProduct, lan
             <span className="text-xs font-bold text-gray-800">{product.rating}</span>
             <span className="text-xs text-gray-600">({product.reviewCount})</span>
           </div>
+          {stages && (
+            <p className="text-xs text-gray-600">{isVi ? `Hồ sơ lô: ${stages.done}/${stages.total} bước có bằng chứng ngoài tự khai` : `Batch record: ${stages.done} of ${stages.total} stages go beyond self-declaration`}</p>
+          )}
           {product.claims.length > 0 && (
             <div className="hidden sm:block pt-2 border-t border-dashed border-gray-100 mt-2">
               <span className="text-xs font-bold text-gray-600  block">

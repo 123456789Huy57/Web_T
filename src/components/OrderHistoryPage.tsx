@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { AlertTriangle, ArrowLeft, Package, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Package } from 'lucide-react';
 import { Product } from '../types';
-import { evidenceLevel } from '../lib/lotRules';
+import { batchLabel } from '../lib/lotRules';
 import { Language } from '../lib/translation';
 import { productName } from '../lib/productCopy';
+import EvidenceBadge from './EvidenceBadge';
 import MarketImage from './MarketImage';
 
 interface OrderHistoryItem {
@@ -44,14 +45,6 @@ export default function OrderHistoryPage({
     if (status === 'Delivered') return 'Đã giao';
     if (status === 'In Transit') return 'Đang giao';
     return 'Đang chuẩn bị';
-  };
-
-  const coverageLabel = (coverage: Product['evidenceCoverage']) => {
-    if (!isVi) return coverage;
-    if (coverage === 'Highest') return 'Độ phủ cao';
-    if (coverage === 'Medium') return 'Độ phủ trung bình';
-    if (coverage === 'Basic') return 'Bằng chứng cơ bản';
-    return 'Tự khai báo';
   };
 
   return (
@@ -123,7 +116,7 @@ export default function OrderHistoryPage({
                         {order.items.slice(0, 3).map((it) => (
                           <div key={it.product.id} className="flex items-center justify-between text-xs font-semibold text-gray-700 gap-3">
                             <span className="truncate max-w-[220px]">{productName(it.product, language)} (x{it.quantity})</span>
-                            <span className="text-xs text-gray-600 truncate">Batch: BATCH-{it.product.id.toUpperCase()}-2026</span>
+                            <span className="text-xs text-gray-600 truncate">{batchLabel(it.product.id, language)}</span>
                           </div>
                         ))}
                         {order.items.length > 3 && (
@@ -183,17 +176,14 @@ export default function OrderHistoryPage({
                                 <div className="min-w-0 flex-1">
                                   <span className="block text-xs font-black text-gray-900 truncate leading-tight">{name}</span>
                                   <span className="block text-xs text-gray-600 mt-0.5">
-                                    Batch ID: <strong className="text-gray-700">BATCH-{it.product.id.toUpperCase()}-2026</strong>
+                                    {isVi ? 'Mã lô' : 'Batch ID'}: <strong className="text-gray-700">{batchLabel(it.product.id, language)}</strong>
                                   </span>
                                 </div>
                               </div>
 
                               <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs font-bold">
-                                <div className="flex items-center gap-1 text-[#064E3B]">
-                                  <ShieldCheck className="h-4 w-4 text-[#15803D]" />
-                                  <span>{isVi ? 'Cấp bằng chứng' : 'Evidence level'}: {`${isVi ? 'Cấp' : 'Level'} ${Math.min(4, ...it.product.claims.map((c) => evidenceLevel(c.evidence.type)))}`}</span>
-                                </div>
-                                <span className="text-gray-600 font-medium">{isVi ? 'Độ phủ' : 'Coverage'}: {coverageLabel(it.product.evidenceCoverage)}</span>
+                                <span className="text-gray-600">{isVi ? 'Bằng chứng' : 'Evidence'}</span>
+                                <EvidenceBadge level={it.product.evidenceLevel} language={language} />
                               </div>
 
                               <div className="grid grid-cols-2 gap-2 pt-2 border-t border-gray-200/50">

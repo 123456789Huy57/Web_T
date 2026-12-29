@@ -40,12 +40,7 @@ export default function CartDrawer({
   const tax = subtotal * 0.08;
   const total = subtotal - appliedDiscount + shippingCost + tax;
 
-  const evidenceIndex = cartItems.length
-    ? Math.round(cartItems.reduce((acc, item) => {
-      const weight = item.product.evidenceCoverage === 'Highest' ? 100 : item.product.evidenceCoverage === 'Medium' ? 70 : item.product.evidenceCoverage === 'Basic' ? 40 : 10;
-      return acc + weight * item.quantity;
-    }, 0) / itemsCount)
-    : 0;
+  const checked = cartItems.filter((item) => item.product.evidenceLevel <= 2).length;
 
   const handleApplyCoupon = (e: React.FormEvent) => {
     e.preventDefault();
@@ -152,22 +147,11 @@ export default function CartDrawer({
                 })}
               </div>
 
-              <div className="bg-emerald-50 rounded-lg p-3.5 border border-emerald-900/10 space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-black text-[#064E3B] block">
-                    {isVi ? 'Mức độ bằng chứng trong giỏ' : 'Cart evidence coverage'}
-                  </span>
-                  <span className="text-xs font-black text-[#15803D]">{evidenceIndex}%</span>
-                </div>
-                <div className="w-full h-2 bg-emerald-100 rounded-full overflow-hidden">
-                  <div className="bg-[#16A34A] h-full rounded-full" style={{ width: `${evidenceIndex}%` }} />
-                </div>
-                <p className="text-xs text-emerald-800/80 leading-tight">
-                  {evidenceIndex >= 80
-                    ? isVi ? 'Giỏ hàng có nhiều sản phẩm kèm hồ sơ theo lô và kết quả kiểm tra rõ ràng.' : 'This basket includes strong batch records and clear inspection evidence.'
-                    : evidenceIndex >= 50
-                      ? isVi ? 'Một số sản phẩm có bằng chứng tốt. Bạn vẫn nên xem kỹ các tuyên bố tự khai.' : 'Good balance. Consider inspecting self-declared claims before checkout.'
-                      : isVi ? 'Một số tuyên bố trong giỏ còn dựa trên tự khai hoặc bằng chứng cơ bản.' : 'Several claims rely on self-declared or basic evidence.'}
+              <div className="space-y-1 rounded-lg border border-emerald-900/10 bg-emerald-50 p-3.5 text-xs">
+                <p className="font-black text-[#064E3B]">{isVi ? 'Bằng chứng trong giỏ' : 'Evidence in this basket'}</p>
+                <p className="text-emerald-900">
+                  {isVi ? `${checked}/${cartItems.length} sản phẩm có bằng chứng cấp 1 hoặc 2. Các sản phẩm còn lại dựa vào ảnh hoặc lời tự khai.`
+                    : `${checked} of ${cartItems.length} products have level 1 or 2 evidence. The rest rely on photos or self-declaration.`}
                 </p>
               </div>
             </div>

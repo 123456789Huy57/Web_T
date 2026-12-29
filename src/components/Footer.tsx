@@ -36,9 +36,9 @@ export default function Footer({
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-5 mb-12">
           <div className="lg:col-span-2 space-y-4">
             <div className="text-xl font-black tracking-tight uppercase">
-              <span className="text-[#16A34A]">Green</span>
+              <span className="text-[#15803D]">Green</span>
               <span className="text-[#064E3B]">Chain</span>
-              <span className="text-[#F4B400] ml-1">Market</span>
+              <span className="text-[#8A5A00] ml-1">Market</span>
             </div>
             <p className="text-xs text-gray-600 leading-relaxed max-w-sm">
               {isVi

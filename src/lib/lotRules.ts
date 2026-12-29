@@ -1,8 +1,8 @@
-import type { Evidence, EvidenceCoverage, EvidenceType } from '../types';
+import type { Claim, EvidenceLevel, EvidenceType, ProductData } from '../types';
 import { LOTS, type Lot, type LotEvent } from '../lots';
 
 /** Cấp bằng chứng chỉ phụ thuộc loại bằng chứng. 1 là cao nhất. Người đăng không tự chấm được. */
-const LEVEL: Record<EvidenceType, 1 | 2 | 3 | 4> = {
+const LEVEL: Record<EvidenceType, EvidenceLevel> = {
   'Government Certificate': 1,
   'Third-Party Lab Test': 1,
   'Soil/Water Sample': 2,
@@ -11,13 +11,28 @@ const LEVEL: Record<EvidenceType, 1 | 2 | 3 | 4> = {
 };
 export const evidenceLevel = (type: EvidenceType) => LEVEL[type];
 
-const COVERAGE: Record<1 | 2 | 3 | 4, EvidenceCoverage> = { 1: 'Highest', 2: 'Medium', 3: 'Basic', 4: 'Self-declared' };
-/** Độ phủ của sản phẩm là bằng chứng tốt nhất trong các tuyên bố. */
-export const coverageOf = (claims: Array<{ evidence: Pick<Evidence, 'type'> }>): EvidenceCoverage =>
-  COVERAGE[Math.min(4, ...claims.map((c) => evidenceLevel(c.evidence.type))) as 1 | 2 | 3 | 4];
-
 /** Hồ sơ lô của một sản phẩm. undefined khi sản phẩm chưa có hồ sơ. */
 export const lotOf = (productId: string): Lot | undefined => LOTS.find((l) => l.productId === productId);
+export const batchLabel = (productId: string, language: 'vi' | 'en') =>
+  lotOf(productId)?.id ?? (language === 'vi' ? 'Chưa có hồ sơ lô' : 'No batch record yet');
+
+/** Cấp được tính của một tuyên bố. */
+export const effectiveLevel = (claim: Claim): EvidenceLevel => evidenceLevel(claim.evidence.type);
+
+/**
+ * Cấp của bằng chứng tốt nhất. Sản phẩm có hồ sơ lô thì chỉ xét bằng chứng của lô:
+ * giấy chứng nhận của vườn không nói gì về lô đang bán.
+ */
+export function productLevel({ id, claims }: Pick<ProductData, 'id' | 'claims'>): EvidenceLevel {
+  const levels = lotOf(id)?.stages.map((s) => evidenceLevel(s.evidenceType)) ?? claims.map(effectiveLevel);
+  return Math.min(4, ...levels) as EvidenceLevel;
+}
+
+/** Số bước của lô có bằng chứng ngoài tự khai. */
+export function provenStages(productId: string): { done: number; total: number } | undefined {
+  const stages = lotOf(productId)?.stages;
+  return stages && { done: stages.filter((s) => evidenceLevel(s.evidenceType) < 4).length, total: stages.length };
+}
 
 /** Sự kiện còn hiệu lực, theo thứ tự xảy ra. Sự kiện đã khai báo lỗi vẫn nằm trong lot.events. */
 export function activeEvents(lot: Lot): LotEvent[] {
