@@ -33,7 +33,9 @@ export default function CategoryListing({
 }: CategoryListingProps) {
   const isVi = language === 'vi';
   const [selectedSub, setSelectedSub] = useState('All');
-  const [priceRange, setPriceRange] = useState(200000);
+  /** null là không giới hạn. Kéo thanh hết cỡ cũng về null. */
+  const [budget, setBudget] = useState<number | null>(null);
+  const topPrice = useMemo(() => Math.ceil(Math.max(20000, ...products.map((p) => p.price)) / 5000) * 5000, [products]);
   const [selectedSupplier, setSelectedSupplier] = useState('All');
   const [selectedOrigin, setSelectedOrigin] = useState('All');
   const [organicOnly, setOrganicOnly] = useState(false);
@@ -87,7 +89,7 @@ export default function CategoryListing({
           || productDescription(p, language).toLowerCase().includes(query);
         if (!matches) return false;
       }
-      if (p.price > priceRange) return false;
+      if (budget !== null && p.price > budget) return false;
       if (selectedSupplier !== 'All' && p.supplierName !== selectedSupplier) return false;
       if (selectedOrigin !== 'All' && p.originProvince !== selectedOrigin) return false;
       if (organicOnly && !p.isOrganic) return false;
@@ -106,11 +108,11 @@ export default function CategoryListing({
       if (sortOption === 'traceability') return b.claims.length - a.claims.length;
       return 0;
     });
-  }, [products, categoryKey, selectedSub, searchQuery, priceRange, selectedSupplier, selectedOrigin, organicOnly, promoOnly, evidenceFilter, sortOption, language]);
+  }, [products, categoryKey, selectedSub, searchQuery, budget, selectedSupplier, selectedOrigin, organicOnly, promoOnly, evidenceFilter, sortOption, language]);
 
   const handleResetFilters = () => {
     setSelectedSub('All');
-    setPriceRange(200000);
+    setBudget(null);
     setSelectedSupplier('All');
     setSelectedOrigin('All');
     setOrganicOnly(false);
@@ -195,12 +197,12 @@ export default function CategoryListing({
               <div className="space-y-2 text-xs">
                 <div className="flex justify-between font-bold text-gray-700 ">
                   <span>{isVi ? 'Ngân sách tối đa:' : 'Max budget:'}</span>
-                  <span className="text-[#064E3B] font-black">{priceRange.toLocaleString('vi-VN')}đ</span>
+                  <span className="text-[#064E3B] font-black">{budget === null ? (isVi ? 'Không giới hạn' : 'No limit') : `${budget.toLocaleString('vi-VN')}đ`}</span>
                 </div>
-                <input type="range" aria-label={isVi ? 'Ngân sách tối đa' : 'Max budget'} min={20000} max={250000} step={5000} value={priceRange} onChange={(e) => setPriceRange(Number(e.target.value))} className="w-full accent-[#064E3B] cursor-pointer" />
+                <input type="range" aria-label={isVi ? 'Ngân sách tối đa' : 'Max budget'} min={20000} max={topPrice} step={5000} value={budget ?? topPrice} aria-valuetext={budget === null ? (isVi ? 'Không giới hạn' : 'No limit') : `${budget.toLocaleString('vi-VN')}đ`} onChange={(e) => { const v = Number(e.target.value); setBudget(v >= topPrice ? null : v); }} className="w-full accent-[#064E3B] cursor-pointer" />
                 <div className="flex justify-between text-xs text-gray-600 font-bold">
                   <span>20.000đ</span>
-                  <span>250.000đ</span>
+                  <span>{topPrice.toLocaleString('vi-VN')}đ</span>
                 </div>
               </div>
 
@@ -266,13 +268,14 @@ export default function CategoryListing({
               </div>
             </div>
 
-            {(selectedSub !== 'All' || selectedSupplier !== 'All' || selectedOrigin !== 'All' || organicOnly || promoOnly || evidenceFilter !== 'All' || searchQuery) && (
+            {(selectedSub !== 'All' || budget !== null || selectedSupplier !== 'All' || selectedOrigin !== 'All' || organicOnly || promoOnly || evidenceFilter !== 'All' || searchQuery) && (
               <div className="flex flex-wrap items-center gap-2 bg-gray-100/60 p-2.5 rounded-lg border border-gray-200 text-xs">
                 <span className="text-gray-600 font-black text-xs mr-1">{isVi ? 'Đang lọc:' : 'Active filters:'}</span>
                 {selectedSub !== 'All' && <Chip label={`${isVi ? 'Nhóm' : 'Group'}: ${displaySubcategory(selectedSub, language)}`} onClear={() => setSelectedSub('All')} />}
                 {selectedSupplier !== 'All' && <Chip label={`Nhà cung cấp: ${selectedSupplier}`} onClear={() => setSelectedSupplier('All')} />}
                 {selectedOrigin !== 'All' && <Chip label={`${isVi ? 'Xuất xứ' : 'Origin'}: ${selectedOrigin}`} onClear={() => setSelectedOrigin('All')} />}
                 {evidenceFilter !== 'All' && <Chip label={`Hồ sơ: ${evidenceOptions.find(([value]) => value === evidenceFilter)?.[1]}`} onClear={() => setEvidenceFilter('All')} />}
+                {budget !== null && <Chip label={isVi ? `Tới ${budget.toLocaleString('vi-VN')}đ` : `Up to ${budget.toLocaleString('vi-VN')}đ`} onClear={() => setBudget(null)} />}
                 {organicOnly && <Chip label={isVi ? 'Có tuyên bố hữu cơ' : 'Organic only'} onClear={() => setOrganicOnly(false)} />}
                 {promoOnly && <Chip label={isVi ? 'Đang khuyến mãi' : 'Promotion'} onClear={() => setPromoOnly(false)} />}
                 {searchQuery && <Chip label={`${isVi ? 'Tìm kiếm' : 'Search'}: "${searchQuery}"`} onClear={() => setSearchQuery('')} />}
