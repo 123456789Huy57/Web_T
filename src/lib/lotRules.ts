@@ -16,6 +16,9 @@ const COVERAGE: Record<1 | 2 | 3 | 4, EvidenceCoverage> = { 1: 'Highest', 2: 'Me
 export const coverageOf = (claims: Array<{ evidence: Pick<Evidence, 'type'> }>): EvidenceCoverage =>
   COVERAGE[Math.min(4, ...claims.map((c) => evidenceLevel(c.evidence.type))) as 1 | 2 | 3 | 4];
 
+/** Hồ sơ lô của một sản phẩm. undefined khi sản phẩm chưa có hồ sơ. */
+export const lotOf = (productId: string): Lot | undefined => LOTS.find((l) => l.productId === productId);
+
 /** Sự kiện còn hiệu lực, theo thứ tự xảy ra. Sự kiện đã khai báo lỗi vẫn nằm trong lot.events. */
 export function activeEvents(lot: Lot): LotEvent[] {
   const wrong = new Set(lot.errors.map((e) => e.eventId));
@@ -27,7 +30,7 @@ export function receivedQuantity(lot: Lot): number | undefined {
   return activeEvents(lot).find((e) => e.stage === 'delivery')?.quantity.value;
 }
 export const stockLimit = (productId: string): number | undefined => {
-  const lot = LOTS.find((l) => l.productId === productId);
+  const lot = lotOf(productId);
   return lot && receivedQuantity(lot);
 };
 

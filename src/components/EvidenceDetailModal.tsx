@@ -33,6 +33,8 @@ const OUTCOME: Record<ComplaintOutcome, { vi: string; en: string }> = {
 const LOT = MANGO_LOT;
 const STAGE_KEYS = LOT.stages.map((s) => s.key as string);
 const ICON: Record<StageKey, LucideIcon> = { registration: MapPin, harvest: ClipboardList, inspection: FileText, transportation: Truck, delivery: CheckCircle2 };
+/** Bước đầu tiên có dòng ghi sai đã được thay. */
+const FIXED_STAGE = LOT.stages.find((s) => LOT.events.some((ev) => ev.stage === s.key && LOT.errors.some((x) => x.eventId === ev.id)));
 const LAST_RECORDED = LOT.events.reduce((last, ev) => (ev.recordedAt > last ? ev.recordedAt : last), '');
 /** 2026-06-15 06:30 thành 06:30, 15/06/2026 */
 const when = (value: string) => { const [d, time] = value.split(' '); return `${time}, ${d.split('-').reverse().join('/')}`; };
@@ -114,6 +116,11 @@ export default function EvidenceDetailModal({ product, logs, complaints, onRepor
                   <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2" role="status">
                     <StatusBadge status={product.integrityStatus} language={language} />
                     <p className="text-sm text-slate-700">{statusText[product.integrityStatus]}</p>
+                    {product.integrityStatus === 'Corrected' && FIXED_STAGE && (
+                      <button onClick={() => goTo(FIXED_STAGE.key)} className="min-h-11 text-sm font-bold text-[#064E3B] underline underline-offset-4">
+                        {isVi ? `Xem dòng đã thay ở bước ${FIXED_STAGE.name.vi}` : `See the replaced entry in ${FIXED_STAGE.name.en}`}
+                      </button>
+                    )}
                   </div>
                 </div>
                 {product.integrityStatus === 'Under Review' ? (

@@ -15,7 +15,7 @@ Nhãn "sạch" hay "an toàn" trên sàn không cho người mua biết dựa v�
 - Mỗi tuyên bố phải có bằng chứng, giới hạn của bằng chứng và bên chịu trách nhiệm.
 - Bằng chứng có 4 cấp: chứng nhận hoặc kiểm nghiệm độc lập (1), mẫu đất nước (2), ảnh có vị trí (3), nhà cung cấp tự khai (4). Cấp suy ra từ loại bằng chứng, người đăng lô không tự chọn được. Kiểm tra chéo giữa các nông hộ tính là tự khai.
 - Tồn kho không được lớn hơn số kho đã nhận của lô.
-- Trạng thái hồ sơ được suy ra từ khiếu nại và nhật ký, không ai đặt tay được. Còn khiếu nại mở thì là "Đang rà soát". Hết khiếu nại mà hồ sơ từng được sửa thì là "Có hiệu chỉnh".
+- Trạng thái hồ sơ được suy ra từ khiếu nại và nhật ký, không ai đặt tay được. Còn khiếu nại mở thì là "Đang rà soát". Hết khiếu nại mà hồ sơ từng được sửa, hoặc lô có sự kiện đã khai báo ghi sai, thì là "Có hiệu chỉnh".
 - Chỉ quản trị đóng được khiếu nại, phải chọn kết quả và ghi lý do: hồ sơ đã sửa, đã bổ sung bằng chứng, hoặc khiếu nại không đúng. Có hai khiếu nại thì đóng từng cái.
 - Nhà cung cấp chỉ sửa được giá và tồn kho của lô mình, phải ghi lý do. Giá trị cũ nằm trong nhật ký. Việc này không đổi trạng thái hồ sơ.
 - Nhật ký chỉ thêm, không sửa hay xóa dòng cũ. Người mua thấy khiếu nại, kết quả và lần sửa giá ngay trên hồ sơ lô.

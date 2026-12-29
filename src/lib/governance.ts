@@ -1,5 +1,5 @@
 import type { AuditLog, AuditType, Complaint, ComplaintOutcome, IntegrityStatus, Product, ProductData } from '../types';
-import { coverageOf, stockLimit } from './lotRules';
+import { coverageOf, lotOf, stockLimit } from './lotRules';
 
 /** Loại nhật ký ghi lại khi đóng khiếu nại, theo kết quả. */
 const OUTCOME_LOG: Record<ComplaintOutcome, AuditType> = {
@@ -28,11 +28,13 @@ type Records = Pick<RecordState, 'complaints' | 'logs'>;
 
 /**
  * Trạng thái hồ sơ được suy ra, không ai đặt trực tiếp.
- * Còn khiếu nại mở thì "Đang rà soát". Không thì xem hồ sơ đã từng được sửa chưa.
+ * Còn khiếu nại mở thì "Đang rà soát". Không thì xem hồ sơ đã từng được sửa chưa:
+ * trong nhật ký, hoặc trong sự kiện của lô đã khai báo ghi sai.
  */
 export function recordStatus(productId: string, { complaints, logs }: Records): IntegrityStatus {
   if (complaints.some((c) => c.productId === productId && c.state === 'open')) return 'Under Review';
   if (logs.some((l) => l.productId === productId && l.type === 'Correction Logged')) return 'Corrected';
+  if (lotOf(productId)?.errors.length) return 'Corrected';
   return 'No changes';
 }
 

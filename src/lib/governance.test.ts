@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { INITIAL_AUDIT_LOGS, INITIAL_COMPLAINTS, PRODUCTS } from '../data';
+import { MANGO_LOT } from '../lots';
 import { Action, applyAction, recordStatus, RecordState, withStatus } from './governance';
 
+// Lô xoài p1 có sẵn một sự kiện bị thay, nên các ca cần hồ sơ chưa từng sửa dùng p2.
 const start: RecordState = { products: PRODUCTS, complaints: INITIAL_COMPLAINTS, logs: INITIAL_AUDIT_LOGS };
 const run = (state: RecordState, ...actions: Action[]) => actions.reduce((s, a) => applyAction(s, a, new Date(2026, 11, 25, 1)), state);
 const file = (text = 'thiếu số đo nhiệt độ', productId = 'p1'): Action => ({ type: 'file-complaint', productId, stage: 'Vận chuyển', text, actor: 'Người mua' });
@@ -12,9 +14,9 @@ const price = (over: Partial<Extract<Action, { type: 'update-commercial' }>> = {
 const status = (s: RecordState, id = 'p1') => recordStatus(id, s);
 
 describe('trạng thái hồ sơ', () => {
-  it('giữ nguyên trạng thái ban đầu của cả 11 sản phẩm', () => {
+  it('trạng thái ban đầu của cả 11 sản phẩm', () => {
     expect(Object.fromEntries(withStatus(start).map((p) => [p.id, p.integrityStatus]))).toEqual({
-      p1: 'No changes', p2: 'No changes', p3: 'Corrected', p4: 'Under Review', p5: 'No changes', p6: 'No changes',
+      p1: 'Corrected', p2: 'No changes', p3: 'Corrected', p4: 'Under Review', p5: 'No changes', p6: 'No changes',
       p7: 'No changes', p8: 'No changes', p9: 'No changes', p10: 'Under Review', p11: 'No changes',
     });
   });
@@ -23,7 +25,7 @@ describe('trạng thái hồ sơ', () => {
     const next = run(start, file());
     expect(status(next)).toBe('Under Review');
     expect(next.complaints[0]).toMatchObject({ state: 'open', text: 'thiếu số đo nhiệt độ', filedAt: '2026-12-25' });
-    expect(next.logs[0]).toMatchObject({ description: 'Vận chuyển: thiếu số đo nhiệt độ', change: { from: 'No changes', to: 'Under Review' } });
+    expect(next.logs[0]).toMatchObject({ description: 'Vận chuyển: thiếu số đo nhiệt độ', change: { from: 'Corrected', to: 'Under Review' } });
   });
 
   it.each([
@@ -31,11 +33,17 @@ describe('trạng thái hồ sơ', () => {
     ['evidence_added', 'No changes', 'Evidence Updated'],
     ['not_upheld', 'No changes', 'Complaint Dismissed'],
   ] as const)('đóng khiếu nại với kết quả %s thì trạng thái là %s', (outcome, expected, type) => {
-    const filed = run(start, file());
+    const filed = run(start, file(undefined, 'p2'));
     const next = run(filed, resolve(filed.complaints[0].id, outcome));
-    expect(status(next)).toBe(expected);
+    expect(status(next, 'p2')).toBe(expected);
     expect(next.complaints[0]).toMatchObject({ state: 'resolved', outcome, resolvedBy: 'Quản trị', note: 'Đã đối chiếu' });
     expect(next.logs[0]).toMatchObject({ type, complaintId: next.complaints[0].id, change: { from: 'Under Review', to: expected } });
+  });
+
+  it('lô có sự kiện đã khai báo lỗi thì là "Có hiệu chỉnh", kể cả khi nhật ký không có dòng nào', () => {
+    expect(MANGO_LOT.errors).not.toHaveLength(0);
+    expect(recordStatus('p1', { complaints: [], logs: [] })).toBe('Corrected');
+    expect(recordStatus('p2', { complaints: [], logs: [] })).toBe('No changes');
   });
 
   it('bổ sung bằng chứng không che lần hiệu chỉnh trước', () => {
@@ -44,12 +52,12 @@ describe('trạng thái hồ sơ', () => {
   });
 
   it('hai khiếu nại cùng mở thì phải đóng từng cái', () => {
-    const two = run(start, file('điểm thứ nhất'), file('điểm thứ hai'));
+    const two = run(start, file('điểm thứ nhất', 'p2'), file('điểm thứ hai', 'p2'));
     const [second, first] = two.complaints;
     const one = run(two, resolve(first.id, 'not_upheld'));
-    expect(status(one)).toBe('Under Review');
+    expect(status(one, 'p2')).toBe('Under Review');
     expect(one.logs[0].change).toBeUndefined();
-    expect(status(run(one, resolve(second.id, 'not_upheld')))).toBe('No changes');
+    expect(status(run(one, resolve(second.id, 'not_upheld')), 'p2')).toBe('No changes');
   });
 
   it('ghi nhận chỉnh sửa riêng không đóng khiếu nại đang mở', () => {
@@ -77,7 +85,7 @@ describe('nhà cung cấp sửa giá và tồn kho', () => {
     expect(next.logs[0].change).toBeUndefined();
     expect(next.logs[0].description).toMatch(/69\.000đ thành 72\.000đ\. Lý do: Theo giá thị trường/);
     expect(next.products.find((p) => p.id === 'p1')?.price).toBe(72000);
-    expect(status(run(start, price()))).toBe('No changes');
+    expect(status(run(start, price()))).toBe(status(start));
   });
 
   it('lưu mà không sửa gì, hoặc không có lý do, thì không ghi nhật ký', () => {

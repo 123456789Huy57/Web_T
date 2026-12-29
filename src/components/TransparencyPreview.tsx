@@ -106,6 +106,12 @@ export default function TransparencyPreview({ onViewDetail, status, language = '
               </div>
             </div>
 
+            {status === 'Corrected' && (
+              <p className="mt-5 text-sm leading-relaxed text-emerald-100">
+                {isVi ? '“Có hiệu chỉnh” nghĩa là một dòng ghi sai đã được thay. Dòng cũ vẫn hiện trong hồ sơ để đối chiếu.' : '“Corrected” means a wrong entry was replaced. The old entry stays visible in the record.'}
+              </p>
+            )}
+
             <div className="mt-8 pt-4 border-t border-emerald-800/60 flex flex-col sm:flex-row items-center justify-between gap-4">
               <p className="text-xs text-emerald-200/90 leading-snug max-w-md">
                 {isVi
