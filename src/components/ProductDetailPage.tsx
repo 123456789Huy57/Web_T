@@ -79,8 +79,12 @@ export default function ProductDetailPage({
               <p className="text-xs font-extrabold text-slate-600 ">{isVi ? 'Nhà cung cấp nông sản' : 'Local farm supplier'}</p>
               <h1 className="mt-1 text-3xl font-black text-slate-950 leading-tight">{name}</h1>
               <div className="mt-2 flex items-center gap-2 text-sm">
-                <span className="font-black text-amber-800">★ {product.rating}</span>
-                <span className="font-semibold text-slate-600">({product.reviewCount} {isVi ? 'đánh giá khách hàng' : 'customer reviews'})</span>
+                {product.reviewCount > 0 ? (
+                  <>
+                    <span className="font-black text-amber-800">★ {product.rating}</span>
+                    <span className="font-semibold text-slate-600">({product.reviewCount} {isVi ? 'đánh giá khách hàng' : 'customer reviews'})</span>
+                  </>
+                ) : <span className="font-semibold text-slate-600">{isVi ? 'Chưa có đánh giá' : 'No reviews yet'}</span>}
               </div>
             </section>
 

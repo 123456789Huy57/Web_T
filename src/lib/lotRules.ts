@@ -16,8 +16,20 @@ export const lotOf = (productId: string): Lot | undefined => LOTS.find((l) => l.
 export const batchLabel = (productId: string, language: 'vi' | 'en') =>
   lotOf(productId)?.id ?? (language === 'vi' ? 'Chưa có hồ sơ lô' : 'No batch record yet');
 
-/** Cấp được tính của một tuyên bố. */
-export const effectiveLevel = (claim: Claim): EvidenceLevel => evidenceLevel(claim.evidence.type);
+/**
+ * Cấp được tính của một tuyên bố. Loại bằng chứng do người bán chọn, nên quản trị
+ * chưa đối chiếu (Pending) hoặc đã thấy không khớp thì chỉ tính là tự khai.
+ */
+export const effectiveLevel = ({ claimEvidenceFit, evidence }: Claim): EvidenceLevel =>
+  claimEvidenceFit === 'Pending' || claimEvidenceFit === 'Not relevant' ? 4 : evidenceLevel(evidence.type);
+
+/** Câu nói trước với người đăng lô về cách tính cấp. */
+export const typeLevelText = (type: EvidenceType) =>
+  evidenceLevel(type) === 4 ? 'Tự khai là cấp 4, thấp nhất.' : `Lúc đăng tính là cấp 4, tự khai. Quản trị đối chiếu và thấy khớp thì thành cấp ${evidenceLevel(type)}.`;
+
+/** Các tuyên bố đang chờ quản trị đối chiếu. */
+export const waitingClaims = <P extends ProductData>(products: P[]): Array<{ product: P; claim: Claim }> =>
+  products.flatMap((product) => product.claims.filter((c) => c.claimEvidenceFit === 'Pending').map((claim) => ({ product, claim })));
 
 /**
  * Cấp của bằng chứng tốt nhất. Sản phẩm có hồ sơ lô thì chỉ xét bằng chứng của lô:

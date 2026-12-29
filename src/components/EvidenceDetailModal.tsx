@@ -23,6 +23,7 @@ interface EvidenceDetailModalProps {
 const EVENT: Partial<Record<AuditType, { vi: string; en: string }>> = {
   'Correction Logged': { vi: 'Đã ghi nhận chỉnh sửa', en: 'Correction logged' },
   'Evidence Updated': { vi: 'Đã cập nhật bằng chứng', en: 'Evidence updated' },
+  'Evidence Reviewed': { vi: 'Quản trị đã đối chiếu bằng chứng', en: 'Evidence reviewed by an admin' },
   'Commercial Updated': { vi: 'Nhà cung cấp sửa giá hoặc tồn kho', en: 'Supplier changed price or stock' },
 };
 const OUTCOME: Record<ComplaintOutcome, { vi: string; en: string }> = {

@@ -20,6 +20,7 @@ export default function ProductCard({ product, onAddToCart, onSelectProduct, lan
   const name = productName(product, language);
   const unit = productUnit(product, language);
   const stages = provenStages(product.id);
+  const waiting = product.claims.some((c) => c.claimEvidenceFit === 'Pending');
 
   const getIntegrityBadge = () => {
     switch (product.integrityStatus) {
@@ -45,7 +46,7 @@ export default function ProductCard({ product, onAddToCart, onSelectProduct, lan
         />
 
         <div className="absolute top-2.5 left-2.5 flex flex-col gap-1.5 items-start">
-          <EvidenceBadge level={product.evidenceLevel} language={language} />
+          <EvidenceBadge level={product.evidenceLevel} waiting={waiting} language={language} />
           {product.id === 'p1' && <span className="bg-[#E11D48] text-white text-xs font-black px-2 py-0.5 rounded shadow-sm">{isVi ? 'Giảm 25%' : '-25% Today'}</span>}
           {product.id === 'p3' && <span className="bg-[#E11D48] text-white text-xs font-black px-2 py-0.5 rounded shadow-sm">{isVi ? 'Giảm 30%' : '-30% Hot'}</span>}
           {product.integrityStatus === 'Under Review' && <span key="review" className="animate-status bg-[#E11D48] text-white text-xs font-black px-2 py-0.5 rounded shadow-sm">{isVi ? 'Cần rà soát' : 'Flagged'}</span>}
@@ -74,9 +75,13 @@ export default function ProductCard({ product, onAddToCart, onSelectProduct, lan
             <button onClick={() => onSelectProduct(product)} className="text-left hover:text-[#15803D]">{name}</button>
           </h3>
           <div className="flex items-center gap-1">
-            <Star className="h-3.5 w-3.5 fill-current text-[#F4B400]" />
-            <span className="text-xs font-bold text-gray-800">{product.rating}</span>
-            <span className="text-xs text-gray-600">({product.reviewCount})</span>
+            {product.reviewCount > 0 ? (
+              <>
+                <Star className="h-3.5 w-3.5 fill-current text-[#F4B400]" />
+                <span className="text-xs font-bold text-gray-800">{product.rating}</span>
+                <span className="text-xs text-gray-600">({product.reviewCount})</span>
+              </>
+            ) : <span className="text-xs text-gray-600">{isVi ? 'Chưa có đánh giá' : 'No reviews yet'}</span>}
           </div>
           {stages && (
             <p className="text-xs text-gray-600">{isVi ? `Hồ sơ lô: ${stages.done}/${stages.total} bước có bằng chứng ngoài tự khai` : `Batch record: ${stages.done} of ${stages.total} stages go beyond self-declaration`}</p>
@@ -87,7 +92,7 @@ export default function ProductCard({ product, onAddToCart, onSelectProduct, lan
                 {isVi ? 'Tuyên bố chính' : 'Primary claim'}
               </span>
               <p className="text-xs text-gray-600 line-clamp-1 font-medium">
-                "{displayClaimText(product.claims[0].title, language)}: {displayClaimText(product.claims[0].evidence.type, language)}"
+                "{displayClaimText(product.claims[0].title, language)}: {displayClaimText(product.claims[0].evidence.type, language)}"{waiting && (isVi ? ', chưa đối chiếu' : ', not checked yet')}
               </p>
             </div>
           )}

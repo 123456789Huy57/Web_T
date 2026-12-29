@@ -13,7 +13,7 @@ Nhãn "sạch" hay "an toàn" trên sàn không cho người mua biết dựa v�
 ## Các quy tắc chính
 
 - Mỗi tuyên bố phải có bằng chứng, giới hạn của bằng chứng và bên chịu trách nhiệm.
-- Bằng chứng có 4 cấp: chứng nhận hoặc kiểm nghiệm độc lập (1), mẫu đất nước (2), ảnh có vị trí (3), nhà cung cấp tự khai (4). Cấp suy ra từ loại bằng chứng, người đăng lô không tự chọn được. Kiểm tra chéo giữa các nông hộ tính là tự khai.
+- Bằng chứng có 4 cấp: chứng nhận hoặc kiểm nghiệm độc lập (1), mẫu đất nước (2), ảnh có vị trí (3), nhà cung cấp tự khai (4). Người đăng lô chọn loại giấy tờ, nhưng giấy tờ mới nộp tính là tự khai (4) tới khi quản trị đối chiếu và ghi lý do. Thấy khớp thì mới lên cấp theo loại, không khớp thì giữ cấp 4. Kiểm tra chéo giữa các nông hộ tính là tự khai.
 - Mỗi màn hiện cùng một mã lô và một cấp. Sản phẩm có hồ sơ lô thì cấp lấy từ bằng chứng của lô, nên giấy VietGAP của vườn không nâng cấp cho lô xoài (cấp 3). Sản phẩm khác lấy từ tuyên bố, và ghi "Chưa có hồ sơ lô".
 - Tồn kho không được lớn hơn số kho đã nhận trừ số đã bán của lô. Đặt hàng trừ kho ngay, đơn có một món thiếu hàng thì không ghi cả đơn.
 - Trạng thái hồ sơ được suy ra từ khiếu nại và nhật ký, không ai đặt tay được. Còn khiếu nại mở thì là "Đang rà soát". Hết khiếu nại mà hồ sơ từng được sửa, hoặc lô có sự kiện đã khai báo ghi sai, thì là "Có hiệu chỉnh".
@@ -35,7 +35,7 @@ Trang chủ có sẵn ba nút theo thứ tự này:
 |---|---|
 | Người mua | Lọc theo cấp bằng chứng và trạng thái hồ sơ, xem hồ sơ lô, quét QR, đặt hàng, báo cáo nghi vấn |
 | Nhà cung cấp (vai Green Farm) | Đăng lô kèm tuyên bố và bằng chứng, sửa giá và tồn kho của lô mình có ghi lý do |
-| Quản trị | Xem nhật ký, đóng khiếu nại theo kết quả, ghi nhận chỉnh sửa, xem số khiếu nại đang mở của từng nhà cung cấp |
+| Quản trị | Đối chiếu bằng chứng của lô mới, xem nhật ký, đóng khiếu nại theo kết quả, ghi nhận chỉnh sửa, xem số khiếu nại đang mở của từng nhà cung cấp |
 
 ![Bảng quản trị: ba khiếu nại đang mở](docs/images/quan-tri-khieu-nai.jpg)
 
@@ -61,6 +61,15 @@ npm run lint
 npm test
 npm run build
 ```
+
+## Thay đổi ngày 29/12/2026
+
+Bổ sung sau khi nộp bài, có AI viết code. Sửa những chỗ sàn nói sai so với chính quy tắc của mình:
+
+- Người bán từng tự lên cấp 1 được, chỉ cần chọn "Giấy chứng nhận nhà nước". Giờ giấy tờ mới nộp phải qua đối chiếu.
+- Lô xoài từng có hai mã và hai cấp khác nhau giữa đơn hàng và hồ sơ, và hồ sơ đã sửa vẫn ghi "Không có thay đổi".
+- Từng bán được vượt kho. Số điện thoại sai cũng đặt được.
+- Bỏ điểm trách nhiệm, hạng nhà cung cấp và tỷ lệ bằng chứng viết tay, vì không có cách tính. Bộ lọc giá không còn giấu giỏ quà 450.000đ.
 
 ## Thay đổi ngày 25/12/2026
 
@@ -89,6 +98,7 @@ Cùng ngày, tên các tổ chức chứng nhận và phòng kiểm nghiệm có
 ## Giới hạn
 
 - Chỉ lô xoài thí điểm có hồ sơ đầy đủ 5 bước. Hồ sơ lô có tiếng Việt và tiếng Anh. Trang quản trị và khu nhà cung cấp mới có tiếng Việt.
+- Chưa có đăng nhập: ai mở `#governance` cũng thao tác được như quản trị. Bản thật cần phân quyền ở máy chủ.
 - Dữ liệu nằm trong bộ nhớ trình duyệt, tải lại trang là mất.
 - Mã dấu vân tay hồ sơ là chuỗi mẫu. Dự án chưa kết nối blockchain.
 - Chưa thử với người mua thật. Trang "Đánh giá dự án" chỉ có kế hoạch thử: giả thuyết, câu hỏi, cách đo. Biểu đồ số giả định trước đây đã bỏ ngày 25/12/2026.

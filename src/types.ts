@@ -109,6 +109,7 @@ export interface Complaint {
 export type AuditType =
   | 'Claim Created'
   | 'Evidence Updated'
+  | 'Evidence Reviewed'
   | 'Dispute Filed'
   | 'Correction Logged'
   | 'Complaint Dismissed'

@@ -183,7 +183,7 @@ export default function OrderHistoryPage({
 
                               <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs font-bold">
                                 <span className="text-gray-600">{isVi ? 'Bằng chứng' : 'Evidence'}</span>
-                                <EvidenceBadge level={it.product.evidenceLevel} language={language} />
+                                <EvidenceBadge level={it.product.evidenceLevel} waiting={it.product.claims.some((c) => c.claimEvidenceFit === 'Pending')} language={language} />
                               </div>
 
                               <div className="grid grid-cols-2 gap-2 pt-2 border-t border-gray-200/50">

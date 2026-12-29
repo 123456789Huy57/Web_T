@@ -4,6 +4,7 @@ import { AuditLog, Complaint, ComplaintOutcome, Product } from '../types';
 import { SUPPLIERS } from '../data';
 import { productName } from '../lib/productCopy';
 import { Action, applyAction, isSessionLog, recordStatus } from '../lib/governance';
+import EvidenceReview from './EvidenceReview';
 import StatusBadge, { STATUS } from './StatusBadge';
 
 interface GovernanceConsoleProps {
@@ -18,6 +19,7 @@ const eventLabel: Record<string, string> = {
   all: 'Tất cả nhật ký',
   'Claim Created': 'Tạo tuyên bố',
   'Evidence Updated': 'Cập nhật bằng chứng',
+  'Evidence Reviewed': 'Đối chiếu bằng chứng',
   'Dispute Filed': 'Gửi khiếu nại',
   'Correction Logged': 'Ghi nhận chỉnh sửa',
   'Complaint Dismissed': 'Khiếu nại không đúng',
@@ -173,6 +175,8 @@ export default function GovernanceConsole({
         )}
       </section>
 
+      <EvidenceReview products={products} onAct={onAct} />
+
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-8 bg-white rounded-lg border border-gray-100 p-6 space-y-6">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-gray-100 pb-4">
@@ -184,7 +188,7 @@ export default function GovernanceConsole({
               <p className="text-xs text-gray-600">Lịch sử theo thời gian của tuyên bố, cập nhật bằng chứng, khiếu nại và chỉnh sửa.</p>
             </div>
             <div className="flex flex-wrap gap-1">
-              {['all', 'Claim Created', 'Evidence Updated', 'Dispute Filed', 'Correction Logged', 'Commercial Updated'].map((type) => (
+              {['all', 'Claim Created', 'Evidence Updated', 'Evidence Reviewed', 'Dispute Filed', 'Correction Logged', 'Commercial Updated'].map((type) => (
                 <button
                   key={type}
                   onClick={() => setLogFilter(type)}
@@ -205,7 +209,7 @@ export default function GovernanceConsole({
                   ? 'bg-rose-50 border-rose-200 text-rose-800'
                   : log.type === 'Correction Logged'
                     ? 'bg-amber-50 border-amber-200 text-amber-800'
-                    : log.type === 'Evidence Updated'
+                    : log.type === 'Evidence Updated' || log.type === 'Evidence Reviewed'
                       ? 'bg-blue-50 border-blue-200 text-blue-800'
                       : 'bg-emerald-50 border-emerald-200 text-emerald-800';
 

@@ -11,16 +11,17 @@ const LOOK: Record<EvidenceLevel, { tone: string; icon: typeof FileText }> = {
 };
 
 /** Cấp của bằng chứng tốt nhất, dùng chung cho mọi màn. Cấp 1 là cao nhất, cấp 4 là tự khai. */
-export const levelText = (level: EvidenceLevel, language: Language = 'vi') =>
-  level === 4 ? (language === 'vi' ? 'Chỉ có tự khai' : 'Self-declared only')
+export const levelText = (level: EvidenceLevel, language: Language = 'vi', waiting = false) =>
+  level === 4 && waiting ? (language === 'vi' ? 'Tự khai, chờ đối chiếu' : 'Self-declared, awaiting check')
+    : level === 4 ? (language === 'vi' ? 'Chỉ có tự khai' : 'Self-declared only')
     : language === 'vi' ? `Cao nhất: cấp ${level}` : `Best: level ${level}`;
 
-export default function EvidenceBadge({ level, language = 'vi' }: { level: EvidenceLevel; language?: Language }) {
+export default function EvidenceBadge({ level, waiting = false, language = 'vi' }: { level: EvidenceLevel; waiting?: boolean; language?: Language }) {
   const { tone, icon: Icon } = LOOK[level];
   return (
     <span className={`inline-flex items-center gap-1 border px-2 py-0.5 text-xs font-bold rounded-full ${tone}`}>
       <Icon className="h-3 w-3" aria-hidden="true" />
-      <span>{levelText(level, language)}</span>
+      <span>{levelText(level, language, waiting)}</span>
     </span>
   );
 }

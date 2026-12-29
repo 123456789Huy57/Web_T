@@ -3,10 +3,11 @@ import { History, UploadCloud } from 'lucide-react';
 import { Product, ProductData, Claim, AuditLog, AuditType } from '../types';
 import { SUPPLIERS } from '../data';
 import { Action } from '../lib/governance';
-import { effectiveLevel, stockLimit } from '../lib/lotRules';
+import { stockLimit, typeLevelText } from '../lib/lotRules';
 import { Language } from '../lib/translation';
 import { productName, productUnit } from '../lib/productCopy';
 import MarketImage from './MarketImage';
+import EvidenceBadge from './EvidenceBadge';
 import StatusBadge from './StatusBadge';
 
 interface SupplierConsoleProps {
@@ -26,6 +27,7 @@ const ACTOR = 'Quản lý lô, Green Farm';
 const eventLabel: Record<AuditType, string> = {
   'Claim Created': 'Đã tạo tuyên bố',
   'Evidence Updated': 'Đã cập nhật bằng chứng',
+  'Evidence Reviewed': 'Quản trị đã đối chiếu bằng chứng',
   'Dispute Filed': 'Có khiếu nại',
   'Correction Logged': 'Đã ghi nhận chỉnh sửa',
   'Complaint Dismissed': 'Khiếu nại không đúng',
@@ -108,7 +110,7 @@ export default function SupplierConsole({
       unit: newUnit,
       category: newCategory,
       stock: newStock,
-      rating: 5,
+      rating: 0,
       reviewCount: 0,
       supplierId: ME.id,
       supplierName: ME.name,
@@ -134,7 +136,7 @@ export default function SupplierConsole({
     setNewDescription('');
     setNewIsOrganic(false);
     setActiveSubTab('manage');
-    setMessage(isVi ? 'Đã đăng lô hàng và ghi vào nhật ký.' : 'Batch published and logged.');
+    setMessage(isVi ? 'Đã đăng lô hàng và ghi vào nhật ký. Bằng chứng tính là tự khai tới khi quản trị đối chiếu.' : 'Batch published and logged. Its evidence counts as self-declared until an admin checks it.');
   };
 
   const handleStartCorrection = (prod: Product) => {
@@ -247,6 +249,7 @@ export default function SupplierConsole({
                       <div className="flex-1 min-w-0 space-y-1">
                         <StatusBadge status={prod.integrityStatus} />
                         <h3 className="font-bold text-sm text-gray-950 truncate leading-tight mt-1">{displayProductName(prod)}</h3>
+                        <EvidenceBadge level={prod.evidenceLevel} waiting={prod.claims.some((c) => c.claimEvidenceFit === 'Pending')} />
                         <p className="text-xs text-gray-600">Tồn kho: {prod.stock} {productUnit(prod, 'vi')}. Giá: {prod.price.toLocaleString('vi-VN')}đ</p>
                         <div className="flex gap-2 pt-2">
                           <button type="button" onClick={() => handleStartCorrection(prod)} className="bg-amber-700 hover:bg-amber-800 text-white font-black text-xs px-3 py-1.5 rounded-md flex items-center gap-1">
@@ -286,7 +289,7 @@ export default function SupplierConsole({
                 <label className="space-y-1.5"><span className="text-xs font-black text-gray-600">Nội dung tuyên bố</span><input required value={claimDesc} onChange={(e) => setClaimDesc(e.target.value)} className="w-full p-2.5 border border-gray-200 bg-gray-50/50 rounded-md focus:outline-none" /></label>
                 <label className="space-y-1.5"><span className="text-xs font-black text-gray-600">Công đoạn</span><select value={claimStage} onChange={(e) => setClaimStage(e.target.value)} className="w-full p-2.5 border border-gray-200 bg-gray-50/50 rounded-md focus:outline-none text-xs font-bold"><option value="registration">Đăng ký lô</option><option value="harvest">Thu hoạch</option><option value="inspection">Kiểm nghiệm</option><option value="transportation">Vận chuyển</option><option value="delivery">Giao nhận</option></select></label>
                 <label className="space-y-1.5"><span className="text-xs font-black text-gray-600">Loại bằng chứng</span><select value={evidenceType} onChange={(e) => setEvidenceType(e.target.value as Claim['evidence']['type'])} className="w-full p-2.5 border border-gray-200 bg-gray-50/50 rounded-md focus:outline-none text-xs font-bold"><option value="Government Certificate">Giấy chứng nhận nhà nước</option><option value="Third-Party Lab Test">Kiểm nghiệm bên thứ ba</option><option value="Soil/Water Sample">Mẫu đất / nước</option><option value="Geotagged Photo/Video">Ảnh / video có siêu dữ liệu</option><option value="Supplier Self-Declaration">Nhà cung cấp tự khai báo</option></select></label>
-                <p className="self-end pb-2 text-sm text-gray-700">Cấp bằng chứng: <strong>cấp {effectiveLevel(buildClaim())}</strong>, suy ra từ loại. Độ khớp do quản trị đối chiếu sau khi đăng.</p>
+                <p className="self-end pb-2 text-sm text-gray-700">{typeLevelText(evidenceType)}</p>
                 <label className="space-y-1.5"><span className="text-xs font-black text-gray-600">Tên hoặc mã tài liệu</span><input required value={evidenceAssurance} onChange={(e) => setEvidenceAssurance(e.target.value)} className="w-full p-2.5 border border-gray-200 bg-gray-50/50 rounded-md focus:outline-none" /></label>
                 <label className="space-y-1.5"><span className="text-xs font-black text-gray-600">Giới hạn của bằng chứng</span><input value={claimLimitations} onChange={(e) => setClaimLimitations(e.target.value)} className="w-full p-2.5 border border-gray-200 bg-gray-50/50 rounded-md focus:outline-none" /></label>
                 <div className="sm:col-span-2 border-2 border-dashed border-gray-200 hover:border-emerald-700 bg-gray-50/50 rounded-lg p-6 text-center space-y-2 cursor-pointer transition-colors mt-2">

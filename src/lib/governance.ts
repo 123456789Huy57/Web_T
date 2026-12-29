@@ -8,6 +8,8 @@ const OUTCOME_LOG: Record<ComplaintOutcome, AuditType> = {
   not_upheld: 'Complaint Dismissed',
 };
 
+const FIT_LOG = { Strong: 'bằng chứng khớp', Partial: 'bằng chứng khớp một phần', 'Not relevant': 'bằng chứng không khớp, giữ là tự khai' };
+
 export interface RecordState {
   products: ProductData[];
   complaints: Complaint[];
@@ -24,6 +26,8 @@ export type Action =
   | { type: 'log-record'; productId: string; kind: 'Correction Logged' | 'Evidence Updated'; note: string; actor: string }
   /** Nhà cung cấp sửa giá, tồn kho. Không đụng tới trạng thái hồ sơ. */
   | { type: 'update-commercial'; productId: string; supplierId: string; price: number; stock: number; note: string; actor: string }
+  /** Quản trị đối chiếu giấy tờ nhà cung cấp nộp. Vai nhà cung cấp bị từ chối. */
+  | { type: 'review-evidence'; productId: string; claimId: string; fit: 'Strong' | 'Partial' | 'Not relevant'; note: string; actor: string; role: 'admin' | 'supplier' }
   | { type: 'publish-lot'; product: ProductData; note: string; actor: string };
 
 type Records = Pick<RecordState, 'complaints' | 'logs'>;
@@ -99,10 +103,19 @@ export function applyAction(state: RecordState, action: Action, now = new Date()
       products = products.map((p) => (p.id === product.id ? { ...p, price: action.price, stock: action.stock } : p));
       break;
     }
+    case 'review-evidence': {
+      const claim = product.claims.find((c) => c.id === action.claimId);
+      if (action.role !== 'admin' || claim?.claimEvidenceFit !== 'Pending') return state;
+      type = 'Evidence Reviewed';
+      description = `${claim.title}: ${FIT_LOG[action.fit]}. Lý do: ${text}`;
+      products = products.map((p) => (p.id === product.id ? { ...p, claims: p.claims.map((c) => (c.id === claim.id ? { ...c, claimEvidenceFit: action.fit } : c)) } : p));
+      break;
+    }
     case 'publish-lot':
       if (products.some((p) => p.id === product.id)) return state;
       type = 'Claim Created';
-      products = [action.product, ...products];
+      // Người đăng không tự ghi kết quả đối chiếu được.
+      products = [{ ...action.product, claims: action.product.claims.map((c) => ({ ...c, claimEvidenceFit: 'Pending' as const })) }, ...products];
       break;
   }
 
