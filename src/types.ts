@@ -8,8 +8,6 @@ export type EvidenceType =
 /** 'Pending' là lô vừa đăng, quản trị chưa đối chiếu. */
 export type ClaimEvidenceFit = 'Pending' | 'Strong' | 'Partial' | 'Weak' | 'Not relevant';
 
-export type GovernanceTier = 'Elite' | 'Standard' | 'Provisional';
-
 /** 1 là cao nhất, 4 là tự khai. */
 export type EvidenceLevel = 1 | 2 | 3 | 4;
 
@@ -37,9 +35,7 @@ export interface Supplier {
   name: string;
   location: string;
   founded: number;
-  reputationScore: number; // Percentage
   responsibleParty: string; // Contact person and role
-  governanceTier: GovernanceTier;
   bio: string;
 }
 

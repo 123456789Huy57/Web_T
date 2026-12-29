@@ -38,13 +38,6 @@ const RECORD = {
 type Task = ComplaintOutcome | keyof typeof RECORD;
 const isOutcome = (task: Task): task is ComplaintOutcome => task in CLOSE;
 
-const tierLabel: Record<string, string> = {
-  Elite: 'Rất tốt',
-  Standard: 'Tiêu chuẩn',
-  Basic: 'Cơ bản',
-  Provisional: 'Tạm duyệt',
-};
-
 function displayActor(actor: string) {
   return actor
     .replace('Independent Lead Auditor', 'Kiểm toán viên độc lập')
@@ -312,23 +305,17 @@ export default function GovernanceConsole({
             <div>
               <h3 className="font-extrabold text-sm text-gray-900 flex items-center gap-1.5">
                 <UserCheck className="h-4 w-4 text-emerald-700" />
-                <span>Xếp hạng trách nhiệm nhà cung cấp</span>
+                <span>Nhà cung cấp và khiếu nại đang mở</span>
               </h3>
-              <p className="text-xs text-gray-600">Dựa trên lịch sử bằng chứng, chỉnh sửa và khiếu nại.</p>
+              <p className="text-xs text-gray-600">Đếm từ các khiếu nại chưa đóng ở trên.</p>
             </div>
             <div className="space-y-3.5">
               {Object.values(SUPPLIERS).map((sup) => (
                 <div key={sup.id} className="p-3 bg-gray-50 rounded-lg border border-gray-100 space-y-1">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-gray-900 text-xs">{sup.name}</span>
-                    <span className="text-xs font-black px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
-                      {tierLabel[sup.governanceTier] || sup.governanceTier}
-                    </span>
-                  </div>
-                  <div className="flex justify-between items-center text-xs text-gray-600">
-                    <span>Điểm trách nhiệm: <strong className="text-gray-800">{sup.reputationScore}%</strong></span>
+                  <p className="text-xs font-bold text-gray-900">{sup.name}</p>
+                  <p className="text-xs text-gray-600">
                     <span>Khiếu nại đang mở: <strong className="text-gray-800">{open.filter((c) => products.find((p) => p.id === c.productId)?.supplierId === sup.id).length}</strong></span>
-                  </div>
+                  </p>
                   <p className="text-xs text-gray-600 ">Bên chịu trách nhiệm: {displayResponsibleParty(sup.responsibleParty)}</p>
                 </div>
               ))}

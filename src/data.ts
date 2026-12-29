@@ -6,9 +6,7 @@ export const SUPPLIERS: Record<string, Supplier> = {
     name: 'Green Farm',
     location: 'Cao Lãnh, Đồng Tháp',
     founded: 2012,
-    reputationScore: 97,
     responsibleParty: 'Trần Văn Sang, Coop Leader',
-    governanceTier: 'Elite',
     bio: 'Green Farm specializes in high-quality seasonal tropical fruits, utilizing certified biological pest controls and transparent soil residue logs.'
   },
   s2: {
@@ -16,9 +14,7 @@ export const SUPPLIERS: Record<string, Supplier> = {
     name: 'An Phú Organics',
     location: 'Củ Chi, Ho Chi Minh City',
     founded: 2016,
-    reputationScore: 95,
     responsibleParty: 'Nguyễn Thị Hoa, Chief Inspector',
-    governanceTier: 'Elite',
     bio: 'A state-of-the-art cooperative dedicated to organic vegetables, leafy greens, and farm-fresh herbs irrigated with mineral-tested well water.'
   },
   s3: {
@@ -26,9 +22,7 @@ export const SUPPLIERS: Record<string, Supplier> = {
     name: 'Highland Fresh',
     location: 'Lạc Dương, Đà Lạt',
     founded: 2018,
-    reputationScore: 94,
     responsibleParty: 'Phạm Minh Tuấn, Greenhouse Director',
-    governanceTier: 'Standard',
     bio: 'High-altitude protected cultivation in the mist-filled highlands. Highland Fresh focuses on strawberries, temperate berries, and edible flowers.'
   },
   s4: {
@@ -36,9 +30,7 @@ export const SUPPLIERS: Record<string, Supplier> = {
     name: 'Mekong Farm',
     location: 'Bến Tre, Mekong Delta',
     founded: 2015,
-    reputationScore: 91,
     responsibleParty: 'Lê Hoàng Minh, Livestock Lead',
-    governanceTier: 'Standard',
     bio: 'Pasture-raised poultry and animal husbandry utilizing traditional medicinal herb-infused feed arrays instead of preventive chemical antibiotics.'
   },
   s5: {
@@ -46,9 +38,7 @@ export const SUPPLIERS: Record<string, Supplier> = {
     name: 'Terra Rice Mills',
     location: 'Long Xuyên, An Giang',
     founded: 2009,
-    reputationScore: 98,
     responsibleParty: 'Võ Quốc Bảo, Mill Administrator',
-    governanceTier: 'Elite',
     bio: 'Specialist organic grain mill preservation collective working with delta smallholders to bring heritage fragrant rice back to Vietnamese tables.'
   },
   s6: {
@@ -56,9 +46,7 @@ export const SUPPLIERS: Record<string, Supplier> = {
     name: 'BlueRiver Seafood',
     location: 'Rạch Giá, Kiên Giang',
     founded: 2020,
-    reputationScore: 89,
     responsibleParty: 'Đặng Quốc Khánh, Safety Auditor',
-    governanceTier: 'Provisional',
     bio: 'Coastal aquaculture and ocean trawling operations with direct vessel cold-chain tracking logs certified by local marine wardens.'
   }
 };

@@ -35,7 +35,7 @@ Trang chủ có sẵn ba nút theo thứ tự này:
 |---|---|
 | Người mua | Lọc theo cấp bằng chứng và trạng thái hồ sơ, xem hồ sơ lô, quét QR, đặt hàng, báo cáo nghi vấn |
 | Nhà cung cấp (vai Green Farm) | Đăng lô kèm tuyên bố và bằng chứng, sửa giá và tồn kho của lô mình có ghi lý do |
-| Quản trị | Xem nhật ký, đóng khiếu nại theo kết quả, ghi nhận chỉnh sửa, xem điểm trách nhiệm của nhà cung cấp |
+| Quản trị | Xem nhật ký, đóng khiếu nại theo kết quả, ghi nhận chỉnh sửa, xem số khiếu nại đang mở của từng nhà cung cấp |
 
 ![Bảng quản trị: ba khiếu nại đang mở](docs/images/quan-tri-khieu-nai.jpg)
 
