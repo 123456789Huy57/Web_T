@@ -15,7 +15,7 @@ Nhãn "sạch" hay "an toàn" trên sàn không cho người mua biết dựa v�
 - Mỗi tuyên bố phải có bằng chứng, giới hạn của bằng chứng và bên chịu trách nhiệm.
 - Bằng chứng có 4 cấp: chứng nhận hoặc kiểm nghiệm độc lập (1), mẫu đất nước (2), ảnh có vị trí (3), nhà cung cấp tự khai (4). Cấp suy ra từ loại bằng chứng, người đăng lô không tự chọn được. Kiểm tra chéo giữa các nông hộ tính là tự khai.
 - Mỗi màn hiện cùng một mã lô và một cấp. Sản phẩm có hồ sơ lô thì cấp lấy từ bằng chứng của lô, nên giấy VietGAP của vườn không nâng cấp cho lô xoài (cấp 3). Sản phẩm khác lấy từ tuyên bố, và ghi "Chưa có hồ sơ lô".
-- Tồn kho không được lớn hơn số kho đã nhận của lô.
+- Tồn kho không được lớn hơn số kho đã nhận trừ số đã bán của lô. Đặt hàng trừ kho ngay, đơn có một món thiếu hàng thì không ghi cả đơn.
 - Trạng thái hồ sơ được suy ra từ khiếu nại và nhật ký, không ai đặt tay được. Còn khiếu nại mở thì là "Đang rà soát". Hết khiếu nại mà hồ sơ từng được sửa, hoặc lô có sự kiện đã khai báo ghi sai, thì là "Có hiệu chỉnh".
 - Chỉ quản trị đóng được khiếu nại, phải chọn kết quả và ghi lý do: hồ sơ đã sửa, đã bổ sung bằng chứng, hoặc khiếu nại không đúng. Có hai khiếu nại thì đóng từng cái.
 - Nhà cung cấp chỉ sửa được giá và tồn kho của lô mình, phải ghi lý do. Giá trị cũ nằm trong nhật ký. Việc này không đổi trạng thái hồ sơ.

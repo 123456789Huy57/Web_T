@@ -92,7 +92,7 @@ export default function ProductDetailPage({
               </div>
               <div className="text-right">
                 <p className="text-xs font-extrabold text-slate-600 ">{isVi ? 'Tình trạng' : 'Status'}</p>
-                <p className="text-lg font-black text-[#15803D]">{product.stock > 0 ? (isVi ? `Còn hàng (${product.stock})` : `In stock (${product.stock})`) : (isVi ? 'Hết hàng' : 'Sold out')}</p>
+                <p className={`text-lg font-black ${product.stock > 0 ? 'text-[#15803D]' : 'text-rose-800'}`}>{product.stock > 0 ? (isVi ? `Còn hàng (${product.stock})` : `In stock (${product.stock})`) : (isVi ? 'Hết hàng' : 'Sold out')}</p>
               </div>
             </section>
 
@@ -102,11 +102,11 @@ export default function ProductDetailPage({
                 <div className="flex items-center bg-white border border-slate-200">
                   <button onClick={() => setQuantity((q) => Math.max(1, q - 1))} className="h-12 w-12 flex items-center justify-center text-[#064E3B]" type="button" aria-label={isVi ? 'Giảm số lượng' : 'Decrease quantity'}><Minus className="h-4 w-4" /></button>
                   <span className="h-12 w-14 flex items-center justify-center font-black text-slate-900">{quantity}</span>
-                  <button onClick={() => setQuantity((q) => Math.min(product.stock, q + 1))} className="h-12 w-12 flex items-center justify-center text-[#064E3B]" type="button" aria-label={isVi ? 'Tăng số lượng' : 'Increase quantity'}><Plus className="h-4 w-4" /></button>
+                  <button onClick={() => setQuantity((q) => Math.max(1, Math.min(product.stock, q + 1)))} className="h-12 w-12 flex items-center justify-center text-[#064E3B]" type="button" aria-label={isVi ? 'Tăng số lượng' : 'Increase quantity'}><Plus className="h-4 w-4" /></button>
                 </div>
-                <button onClick={() => onAddToCart(product, quantity)} className="flex-1 bg-[#F4B400] hover:bg-amber-500 text-[#064E3B] font-black px-5 flex items-center justify-center gap-2" type="button">
+                <button onClick={() => onAddToCart(product, quantity)} disabled={product.stock === 0} className="flex-1 bg-[#F4B400] hover:bg-amber-500 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-700 text-[#064E3B] font-black px-5 flex items-center justify-center gap-2" type="button">
                   <ShoppingBag className="h-5 w-5" />
-                  {isVi ? `Thêm vào giỏ (${(product.price * quantity).toLocaleString('vi-VN')}đ)` : 'Add to cart'}
+                  {product.stock === 0 ? (isVi ? 'Hết hàng' : 'Sold out') : isVi ? `Thêm vào giỏ (${(product.price * quantity).toLocaleString('vi-VN')}đ)` : 'Add to cart'}
                 </button>
               </div>
             </section>

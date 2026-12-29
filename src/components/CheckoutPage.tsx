@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowLeft, Check, Coins, CreditCard, Landmark, ShieldCheck, ShoppingBag, WalletCards } from 'lucide-react';
 import { CartItem } from '../types';
+import { type Shortage, validPhone } from '../lib/orders';
 import { Language } from '../lib/translation';
 import { productName } from '../lib/productCopy';
 import MarketImage from './MarketImage';
@@ -19,7 +20,7 @@ interface CheckoutPageProps {
     deliveryTime: string;
     paymentMethod: string;
     date: string;
-  }) => void;
+  }) => Shortage[];
   language?: Language;
 }
 
@@ -36,6 +37,9 @@ export default function CheckoutPage({
   const [address, setAddress] = useState('128 Điện Biên Phủ, Phường 15, Bình Thạnh');
   const [deliverySlot, setDeliverySlot] = useState('Giao nhanh trong 2 giờ hôm nay');
   const [paymentMethod, setPaymentMethod] = useState('momo');
+  const [problem, setProblem] = useState<string | null>(null);
+  const phoneOk = validPhone(phone);
+  const [phoneChecked, setPhoneChecked] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const subtotal = useMemo(() => cartItems.reduce((acc, item) => acc + item.product.price * item.quantity, 0), [cartItems]);
@@ -46,10 +50,16 @@ export default function CheckoutPage({
   const handlePlaceOrder = (e: React.FormEvent) => {
     e.preventDefault();
     if (cartItems.length === 0) return;
+    setProblem(null);
+    setPhoneChecked(true);
+    if (!phoneOk) {
+      document.getElementById('checkout-phone')?.focus();
+      return;
+    }
     setIsSubmitting(true);
     setTimeout(() => {
       setIsSubmitting(false);
-      onOrderPlaced({
+      const short = onOrderPlaced({
         id: `GC-ORD-2026-${Math.floor(1000 + Math.random() * 9000)}`,
         items: [...cartItems],
         subtotal,
@@ -58,6 +68,14 @@ export default function CheckoutPage({
         paymentMethod: paymentMethod.toUpperCase(),
         date: new Date().toLocaleDateString('vi-VN'),
       });
+      if (short.length) {
+        const names = short.map(({ productId, left }) => {
+          const item = cartItems.find((x) => x.product.id === productId)!;
+          return isVi ? `${productName(item.product, 'vi')} chỉ còn ${left}` : `${productName(item.product, 'en')}: ${left} left`;
+        });
+        setProblem(isVi ? `Chưa đặt được: ${names.join(', ')}. Hãy giảm số lượng trong giỏ.` : `Order not placed. ${names.join(', ')}. Please lower the quantity in your basket.`);
+        return;
+      }
       onClearCart();
     }, 900);
   };
@@ -98,7 +116,10 @@ export default function CheckoutPage({
                   </label>
                   <label className="space-y-1.5">
                     <span className="text-xs font-black text-gray-600">{isVi ? 'Số điện thoại' : 'Phone'}</span>
-                    <input value={phone} onChange={(e) => setPhone(e.target.value)} required className="w-full p-2.5 border border-gray-200 bg-gray-50/50 rounded-md focus:outline-none focus:ring-2 focus:ring-[#16A34A] text-xs font-bold" />
+                    <input id="checkout-phone" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} onBlur={() => setPhoneChecked(true)} required aria-invalid={phoneChecked && !phoneOk} aria-describedby="checkout-phone-note" className="w-full p-2.5 border border-gray-200 bg-gray-50/50 rounded-md focus:outline-none focus:ring-2 focus:ring-[#16A34A] text-xs font-bold" />
+                    <span id="checkout-phone-note" role="status" className="block text-sm font-semibold text-rose-800">
+                      {phoneChecked && !phoneOk ? (isVi ? 'Số điện thoại chưa đúng. Ví dụ: 0901 234 567.' : 'This phone number is not valid. Example: 0901 234 567.') : ''}
+                    </span>
                   </label>
                   <label className="sm:col-span-2 space-y-1.5">
                     <span className="text-xs font-black text-gray-600">{isVi ? 'Địa chỉ' : 'Address'}</span>
@@ -179,6 +200,8 @@ export default function CheckoutPage({
                     {isVi ? 'Sau khi đặt hàng, bạn có thể xem lại hồ sơ bằng chứng của từng sản phẩm trong lịch sử đơn hàng.' : 'You can inspect evidence records again from order history.'}
                   </p>
                 </div>
+
+                <div role="alert">{problem && <p className="border border-rose-200 bg-rose-50 p-3 text-sm font-semibold text-rose-900">{problem}</p>}</div>
 
                 <button type="submit" disabled={isSubmitting} className="w-full bg-[#064E3B] hover:bg-emerald-950 text-white font-black py-4 rounded-lg flex items-center justify-center gap-2 transition-all disabled:bg-gray-300 disabled:cursor-not-allowed text-xs shadow-lg" id="place-order-btn">
                   {isSubmitting ? (

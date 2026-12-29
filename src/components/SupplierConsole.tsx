@@ -12,6 +12,8 @@ import StatusBadge from './StatusBadge';
 interface SupplierConsoleProps {
   products: Product[];
   logs: AuditLog[];
+  /** Số đã bán trong phiên. */
+  sold?: Record<string, number>;
   /** Trả về false khi không có gì thay đổi. */
   onAct: (action: Action) => boolean;
   language?: Language;
@@ -52,6 +54,7 @@ function displayProductName(product: Product) {
 export default function SupplierConsole({
   products,
   logs,
+  sold = {},
   onAct,
   language = 'vi',
 }: SupplierConsoleProps) {
@@ -150,9 +153,11 @@ export default function SupplierConsole({
       price: editPrice, stock: editStock, note: correctionReason, actor: ACTOR,
     });
     if (!saved) {
-      const limit = stockLimit(editingProduct.id);
-      if (limit !== undefined && editStock > limit) {
-        setMessage(isVi ? `Chưa lưu: kho chỉ nhận ${limit} ${editingProduct.unit} của lô này, tồn kho không thể lớn hơn.` : `Not saved: the warehouse received ${limit} ${editingProduct.unit} of this batch.`);
+      const received = stockLimit(editingProduct.id);
+      const gone = sold[editingProduct.id] ?? 0;
+      if (received !== undefined && editStock > received - gone) {
+        const unit = editingProduct.unit;
+        setMessage(isVi ? `Chưa lưu: kho nhận ${received} ${unit} của lô này, đã bán ${gone} ${unit}, nên tồn kho cao nhất là ${received - gone} ${unit}.` : `Not saved: the warehouse received ${received} ${unit} and ${gone} ${unit} are sold, so stock cannot exceed ${received - gone} ${unit}.`);
         return;
       }
       setMessage(isVi ? 'Chưa lưu: giá và tồn kho chưa đổi, hoặc số nhập không hợp lệ.' : 'Not saved: price and stock are unchanged or not valid.');

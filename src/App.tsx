@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useState, useEffect, useMemo } from 'react';
+import React, { lazy, Suspense, useState, useEffect, useMemo, useRef } from 'react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import CategoryGrid from './components/CategoryGrid';
@@ -20,6 +20,7 @@ import { ShieldCheck, Filter, X } from 'lucide-react';
 import { Language } from './lib/translation';
 import { productDescription, productName } from './lib/productCopy';
 import { MANGO_LOT } from './lots';
+import { addToCart, placeOrder } from './lib/orders';
 import { Action, applyAction, RecordState, withStatus } from './lib/governance';
 
 // Trang chủ và hồ sơ lô (đích của mã QR) tải trước, các màn khác tải khi mở.
@@ -78,7 +79,9 @@ function viewFromUrl(): ViewState | null {
 export default function App() {
   const [records, setRecords] = useState<RecordState>(START);
   const products = useMemo(() => withStatus(records), [records]);
-  const [cart, setCart] = useState<CartItem[]>([]);
+  const latest = useRef(records);
+  latest.current = records;
+  const [cartItems, setCart] = useState<CartItem[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -91,6 +94,8 @@ export default function App() {
 
   // View giữ bản chụp sản phẩm lúc bấm. Lấy lại từ products để trạng thái mới hiện ngay.
   const live = (product: Product) => products.find((p) => p.id === product.id) ?? product;
+  // Giỏ luôn đọc giá và tồn kho mới nhất.
+  const cart = cartItems.map((item) => ({ ...item, product: live(item.product) }));
   const mango = products.find((p) => p.id === 'p1');
   const openRecord = () => mango && setCurrentView({ type: 'evidence-detail', product: mango });
 
@@ -167,31 +172,13 @@ export default function App() {
 
   // Cart operations
   const handleAddToCart = (product: Product, quantity = 1) => {
-    setCart((prevCart) => {
-      const existingItem = prevCart.find((item) => item.product.id === product.id);
-      if (existingItem) {
-        return prevCart.map((item) =>
-          item.product.id === product.id
-            ? { ...item, quantity: item.quantity + quantity }
-            : item
-        );
-      }
-      return [...prevCart, { product, quantity }];
-    });
+    setCart((prev) => addToCart(prev, live(product), quantity));
     setIsCartOpen(true);
   };
 
   const handleUpdateQuantity = (productId: string, delta: number) => {
-    setCart((prevCart) =>
-      prevCart
-        .map((item) => {
-          if (item.product.id === productId) {
-            return { ...item, quantity: item.quantity + delta };
-          }
-          return item;
-        })
-        .filter((item) => item.quantity > 0)
-    );
+    const product = products.find((p) => p.id === productId);
+    if (product) setCart((prev) => addToCart(prev, product, delta));
   };
 
   const handleRemoveItem = (productId: string) => {
@@ -484,6 +471,9 @@ export default function App() {
             onClearCart={handleClearCart}
             onBackToShopping={() => setCurrentView({ type: 'homepage' })}
             onOrderPlaced={(newOrder) => {
+              const { state, short } = placeOrder(latest.current, newOrder.items);
+              if (short.length || state === latest.current) return short;
+              setRecords(state);
               setOrders((prev) => [
                 {
                   id: newOrder.id,
@@ -498,6 +488,7 @@ export default function App() {
                 ...prev
               ]);
               setCurrentView({ type: 'orders' });
+              return [];
             }}
             language={language}
           />
@@ -518,6 +509,7 @@ export default function App() {
           <SupplierConsole
             products={products}
             logs={records.logs}
+            sold={records.sold}
             onAct={act}
             language={language}
           />

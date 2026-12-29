@@ -13,6 +13,8 @@ export interface RecordState {
   complaints: Complaint[];
   /** Chỉ thêm, dòng mới đứng đầu. */
   logs: AuditLog[];
+  /** Số đã bán trong phiên, theo mã sản phẩm. */
+  sold?: Record<string, number>;
 }
 
 export type Action =
@@ -85,7 +87,8 @@ export function applyAction(state: RecordState, action: Action, now = new Date()
       break;
     case 'update-commercial': {
       if (product.supplierId !== action.supplierId || !(action.price > 0) || !(action.stock >= 0)) return state;
-      if (action.stock > (stockLimit(product.id) ?? Infinity)) return state;
+      // Kho đã nhận trừ số đã bán. Không trừ thì bán hết rồi nhập lại là bán vượt lô.
+      if (action.stock > (stockLimit(product.id) ?? Infinity) - (state.sold?.[product.id] ?? 0)) return state;
       const changes = [
         product.price !== action.price && `Đơn giá từ ${vnd(product.price)} thành ${vnd(action.price)}`,
         product.stock !== action.stock && `Tồn kho từ ${product.stock} thành ${action.stock}`,
@@ -118,5 +121,5 @@ export function applyAction(state: RecordState, action: Action, now = new Date()
   const logs = [log, ...state.logs];
   const to = recordStatus(product.id, { complaints, logs });
   if (from !== to) log.change = { from, to };
-  return { products, complaints, logs };
+  return { ...state, products, complaints, logs };
 }

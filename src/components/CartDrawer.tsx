@@ -57,11 +57,11 @@ export default function CartDrawer({
     <div className="fixed inset-0 z-50 overflow-hidden bg-gray-900/60 backdrop-blur-xs flex justify-end">
       <button className="absolute inset-0 cursor-default" onClick={onClose} aria-label={isVi ? 'Đóng giỏ hàng' : 'Close cart'} />
 
-      <div className="relative w-full max-w-md bg-white h-full shadow-2xl flex flex-col justify-between animate-slide-in-right">
+      <div role="dialog" aria-modal="true" aria-labelledby="cart-title" className="relative w-full max-w-md bg-white h-full shadow-2xl flex flex-col justify-between animate-slide-in-right">
         <div className="p-4 border-b border-gray-100 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <ShoppingBag className="h-5 w-5 text-[#064E3B]" />
-            <span className="font-extrabold text-lg text-[#064E3B] ">{isVi ? 'Giỏ hàng' : 'Your basket'}</span>
+            <h2 id="cart-title" className="font-extrabold text-lg text-[#064E3B]">{isVi ? 'Giỏ hàng' : 'Your basket'}</h2>
             <span className="bg-emerald-50 text-[#064E3B] text-xs font-black px-2.5 py-0.5 rounded-full">
               {itemsCount} {isVi ? 'món' : itemsCount === 1 ? 'item' : 'items'}
             </span>
@@ -120,7 +120,7 @@ export default function CartDrawer({
                         className="h-14 w-14 rounded-lg border border-gray-100 shrink-0 overflow-hidden object-cover"
                       />
                       <div className="flex-1 space-y-0.5 min-w-0">
-                        <h4 className="text-xs font-black text-gray-900 line-clamp-1 ">{name}</h4>
+                        <h3 className="text-xs font-black text-gray-900 line-clamp-1">{name}</h3>
                         <p className="text-xs text-gray-600">
                           {item.product.supplierName} • {item.product.price.toLocaleString('vi-VN')}đ/{unit}
                         </p>
@@ -130,10 +130,11 @@ export default function CartDrawer({
                               <Minus className="h-3 w-3" />
                             </button>
                             <span className="text-xs font-bold px-2 text-gray-800 min-w-5 text-center">{item.quantity}</span>
-                            <button onClick={() => onUpdateQuantity(item.product.id, 1)} className="h-6 w-6 flex items-center justify-center text-gray-600 hover:bg-gray-50" aria-label={isVi ? 'Tăng số lượng' : 'Increase quantity'}>
+                            <button onClick={() => onUpdateQuantity(item.product.id, 1)} disabled={item.quantity >= item.product.stock} className="h-6 w-6 flex items-center justify-center text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:text-gray-300" aria-label={isVi ? 'Tăng số lượng' : 'Increase quantity'}>
                               <Plus className="h-3 w-3" />
                             </button>
                           </div>
+                          {item.quantity >= item.product.stock && <p className="whitespace-nowrap text-xs font-semibold text-amber-900">{isVi ? `Kho chỉ còn ${item.product.stock}` : `Only ${item.product.stock} in stock`}</p>}
                           <button onClick={() => onRemoveItem(item.product.id)} className="h-6 w-6 text-gray-600 hover:text-rose-700 flex items-center justify-center rounded-lg hover:bg-rose-50" title={isVi ? 'Xóa sản phẩm' : 'Remove item'}>
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
